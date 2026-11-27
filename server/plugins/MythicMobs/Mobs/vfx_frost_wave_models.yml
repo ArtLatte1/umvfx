@@ -1,0 +1,54 @@
+# 서리 충격파의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)
+VFX_FROST_WAVE_CAST_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_magic_circle;usm=true} @self ~onSpawn
+  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0;l=LOOP} @self ~onSpawn
+  - scale{mid=vfx_magic_circle;s=1.5} @self ~onSpawn
+  - tint{mid=vfx_magic_circle;c=BFE6FF} @self ~onSpawn
+  - remove{delay=24} @self ~onSpawn
+
+VFX_FROST_WAVE_FIRE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_frost_wave;usm=true} @self ~onSpawn
+  - state{mid=vfx_frost_wave;s=expand;sp=1;li=0;lo=0;l=ONCE} @self ~onSpawn
+  - scale{mid=vfx_frost_wave;s=8} @self ~onSpawn
+  - tint{mid=vfx_frost_wave;c=9FDCFF} @self ~onSpawn
+  - remove{delay=16} @self ~onSpawn
+
+VFX_FROST_WAVE_HIT_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_ice_spike;usm=true} @self ~onSpawn
+  - state{mid=vfx_ice_spike;s=rise;sp=1;li=0;lo=0;l=HOLD} @self ~onSpawn
+  - scale{mid=vfx_ice_spike;s=0.8} @self ~onSpawn
+  - tint{mid=vfx_ice_spike;c=9FDCFF} @self ~onSpawn
+  - remove{delay=30} @self ~onSpawn

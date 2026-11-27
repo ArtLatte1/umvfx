@@ -1,0 +1,54 @@
+# 화염구의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)
+VFX_FIREBALL_CAST_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_magic_circle;usm=true} @self ~onSpawn
+  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0;l=LOOP} @self ~onSpawn
+  - scale{mid=vfx_magic_circle;s=1.6} @self ~onSpawn
+  - tint{mid=vfx_magic_circle;c=FF7A1A} @self ~onSpawn
+  - remove{delay=26} @self ~onSpawn
+
+VFX_FIREBALL_CHARGE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_charge_orb;usm=true} @self ~onSpawn
+  - state{mid=vfx_charge_orb;s=charge;sp=1;li=0;lo=0;l=HOLD} @self ~onSpawn
+  - scale{mid=vfx_charge_orb;s=0.5} @self ~onSpawn
+  - tint{mid=vfx_charge_orb;c=FFB347} @self ~onSpawn
+  - remove{delay=16} @self ~onSpawn
+
+VFX_FIREBALL_HIT_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_explosion;usm=true} @self ~onSpawn
+  - state{mid=vfx_explosion;s=burst;sp=1;li=0;lo=0;l=ONCE} @self ~onSpawn
+  - scale{mid=vfx_explosion;s=2.5} @self ~onSpawn
+  - tint{mid=vfx_explosion;c=FF7A1A} @self ~onSpawn
+  - remove{delay=14} @self ~onSpawn

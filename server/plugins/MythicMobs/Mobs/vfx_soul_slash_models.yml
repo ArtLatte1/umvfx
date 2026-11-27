@@ -1,0 +1,54 @@
+# 영혼 검기의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)
+VFX_SOUL_SLASH_CHARGE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_magic_circle;usm=true} @self ~onSpawn
+  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0;l=LOOP} @self ~onSpawn
+  - scale{mid=vfx_magic_circle;s=1.2} @self ~onSpawn
+  - tint{mid=vfx_magic_circle;c=4FF0FF} @self ~onSpawn
+  - remove{delay=12} @self ~onSpawn
+
+VFX_SOUL_SLASH_FIRE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_slash;usm=true} @self ~onSpawn
+  - state{mid=vfx_slash;s=slash;sp=1;li=0;lo=0;l=ONCE} @self ~onSpawn
+  - scale{mid=vfx_slash;s=2} @self ~onSpawn
+  - tint{mid=vfx_slash;c=4FF0FF} @self ~onSpawn
+  - remove{delay=10} @self ~onSpawn
+
+VFX_SOUL_SLASH_HIT_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_hit_spark;usm=true} @self ~onSpawn
+  - state{mid=vfx_hit_spark;s=hit;sp=1;li=0;lo=0;l=ONCE} @self ~onSpawn
+  - scale{mid=vfx_hit_spark;s=1.2} @self ~onSpawn
+  - tint{mid=vfx_hit_spark;c=4FF0FF} @self ~onSpawn
+  - remove{delay=8} @self ~onSpawn

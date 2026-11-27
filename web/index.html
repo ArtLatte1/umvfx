@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VFX 스킬 실험실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 작업대. 밤의 테스트 월드 옆에 붙은 실험 콘솔, 군더더기 없이
+IDEA: 커맨드 블록 실험장: 무대 + 돌 버튼 + 레드스톤식 타임라인
+PICTURE: 3D 무대에서 시전자와 허수아비 사이로 파티클이 실제로 재생됨
+COLOUR and TYPE: 밤하늘 #0d111b, 패널 #171c26, 잔디 #5fae3a, 단계별 색; Black Han Sans + Noto Sans KR + Silkscreen 수치
+LAYOUT: 무대·타임라인 왼쪽 크게, 편집 패널 오른쪽, 아래 내보내기 밴드; 900px 아래는 세로로 */
+:root{color-scheme:dark;--bg:#0d111b;--pan:#171c26;--pan2:#0f131c;--line:#2c3444;--ink:#e9edf3;--mut:#9aa4b5;--grass:#5fae3a;--gold:#ffcc33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:18px max(3vw,16px) 12px;max-width:1500px;margin:auto}
+h1{font:400 clamp(28px,3.4vw,40px)/1.05 'Black Han Sans',sans-serif;margin:0;letter-spacing:.5px}
+h2{font:400 26px/1.1 'Black Han Sans',sans-serif;margin:0 0 6px}
+.sub{color:var(--mut);font-size:14px}
+.num{font-family:Silkscreen,monospace}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:0 max(3vw,16px) 18px;max-width:1500px;margin:auto}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(340px,60vh,660px);border:2px solid #000;border-radius:3px;overflow:hidden;background:#0b0f1a}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dmg{position:absolute;font:700 20px Silkscreen,monospace;color:#ff6a5a;text-shadow:2px 2px 0 #3a0a06;transform:translate(-50%,-50%);white-space:nowrap}
+.hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.hud span{background:rgba(0,0,0,.55);padding:2px 8px;font:13px Silkscreen,'Noto Sans KR',monospace;width:max-content}
+#phR{font-family:'Noto Sans KR',sans-serif;font-weight:700}
+.views{position:absolute;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.hint2{position:absolute;right:10px;bottom:8px;font-size:13px;color:#c9d1de;background:rgba(0,0,0,.45);padding:2px 8px;pointer-events:none}
+.btn{min-height:44px;padding:0 14px;background:#6b6b6b;color:#fff;border:2px solid #000;box-shadow:inset 2px 2px 0 #a0a0a0,inset -2px -3px 0 #3f3f3f;font:700 15px 'Noto Sans KR',sans-serif;text-shadow:2px 2px 0 #333;cursor:pointer;border-radius:0}
+.btn:hover{background:#7b83b6;box-shadow:inset 2px 2px 0 #aab1e0,inset -2px -3px 0 #464d7a}
+.btn.go{background:#4f8f2f;box-shadow:inset 2px 2px 0 #86c45e,inset -2px -3px 0 #2c5a17}
+.btn.sm{min-height:36px;padding:0 10px;font-size:13px}
+.btn[aria-pressed=true]{background:#3e4a66;box-shadow:inset 2px 2px 0 #1e2536,inset -2px -2px 0 #5d6a8a}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.transport label{display:flex;align-items:center;gap:6px;font-size:15px}
+.transport .sp{flex:1}
+.tl{position:relative;margin-top:10px;height:58px;background:#000;border:2px solid #000;display:flex;cursor:pointer;touch-action:none;user-select:none}
+.seg{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 8px;overflow:hidden;white-space:nowrap;border-right:2px solid #000;font-size:13px;color:#0b0f1a;font-weight:700}
+.seg small{font:11px Silkscreen,monospace;opacity:.8}
+.seg.on{box-shadow:inset 0 -5px 0 #fff}
+.tail{flex:0 0 auto;background:repeating-linear-gradient(45deg,#1a1f2a 0 6px,#121620 6px 12px)}
+#head{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gold);pointer-events:none;box-shadow:0 0 0 1px #000}
+.panel{background:var(--pan);border:2px solid #000;padding:14px;display:grid;gap:12px;align-self:start}
+.lb{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+select,input[type=text]{width:100%;min-height:42px;background:var(--pan2);color:var(--ink);border:2px solid #000;box-shadow:inset 0 0 0 1px #3a4255;font:16px 'Noto Sans KR',sans-serif;padding:0 8px;border-radius:0}
+input[type=color]{width:100%;height:38px;border:2px solid #000;background:var(--pan2);padding:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row{display:grid;grid-template-columns:6.6em minmax(0,1fr) 3.4em;align-items:center;gap:8px;font-size:14px}
+.row output{font:13px Silkscreen,monospace;text-align:right}
+input[type=range]{width:100%;accent-color:var(--grass);height:28px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tab{min-height:44px;background:var(--pan2);color:var(--ink);border:2px solid #000;font:700 14px 'Noto Sans KR',sans-serif;cursor:pointer;border-bottom-width:5px}
+.tab small{display:block;font:11px Silkscreen,monospace;color:var(--mut)}
+.box{border:2px solid #000;background:var(--pan2);padding:10px;display:grid;gap:9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 10px;background:#232a38;color:var(--ink);border:2px solid #000;font:13px 'Noto Sans KR',sans-serif;cursor:pointer}
+.chip.on{background:#e9edf3;color:#0b0f1a;font-weight:700}
+.hint{font-size:13px;color:var(--mut);margin:0}
+.dis{opacity:.45}
+.band{padding:clamp(22px,3vw,40px) max(3vw,16px);max-width:1500px;margin:auto}
+.exp{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:800px){.exp{grid-template-columns:minmax(0,1fr)}}
+.files{display:grid;gap:4px;align-content:start}
+.file{text-align:left;min-height:40px;background:var(--pan);color:var(--ink);border:2px solid #000;font:13px ui-monospace,Consolas,monospace;padding:4px 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.file span:last-child{color:var(--mut);white-space:nowrap}
+.file.on{background:#e9edf3;color:#0b0f1a}.file.on span:last-child{color:#333}
+pre{margin:0;background:#05070c;border:2px solid #000;padding:12px;max-height:480px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace;color:#cfe8c0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.bar .path{font:13px ui-monospace,monospace;color:var(--mut);flex:1;overflow-wrap:anywhere}
+ol{margin:6px 0 0;padding-left:1.3em;color:#cdd4df;max-width:72ch}
+code{background:#000;padding:1px 5px;font-size:14px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mut);max-width:80ch}
+.libx{margin-top:12px;background:var(--pan);border:2px solid #000;padding:12px;display:grid;gap:8px}
+.libx h3{margin:0;font:400 18px 'Black Han Sans',sans-serif}
+.drop{border:2px dashed #3a4255;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#cdd4df}
+.drop.over{border-color:var(--gold);background:#1f2532}
+.mods{display:flex;flex-wrap:wrap;gap:6px}
+.mod{display:flex;gap:6px;align-items:center;background:#0f131c;border:2px solid #000;padding:4px 4px 4px 10px;font:13px ui-monospace,monospace}
+.mod small{color:var(--mut);font-family:'Noto Sans KR',sans-serif}
+.mod button{min-height:30px;background:#2a3140;color:var(--ink);border:2px solid #000;cursor:pointer;font-size:12px}
+.kb{display:inline-block;font:700 11px 'Noto Sans KR',sans-serif;padding:0 5px;margin-right:4px;border:1px solid currentColor}
+.ok{color:#8fe07a}.warn{color:#ffb35a}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--grass)}
+@media(max-width:600px){.views{max-width:70%}.row{grid-template-columns:5.6em minmax(0,1fr) 3em}}
+</style></head><body>
+<header class="top"><h1>VFX 스킬 실험실</h1><span class="sub">Minecraft 1.20 파티클 미리보기 · 20틱 = 1초 · 결과는 MythicMobs 스킬로 내보내기</span></header>
+
+<main class="lab">
+<section>
+  <div class="fig" id="fig">
+    <canvas id="cv" aria-label="스킬 이펙트 3D 미리보기 무대"></canvas>
+    <div id="ov"></div>
+    <div class="hud"><span id="tkR" class="num">TICK 0</span><span id="phR">대기</span><span id="pcR" class="num">0 P</span></div>
+    <div class="views">
+      <button class="btn sm" data-v="q">3/4</button><button class="btn sm" data-v="s">측면</button><button class="btn sm" data-v="b">3인칭</button><button class="btn sm" data-v="t">위</button>
+    </div>
+    <div class="hint2">드래그 회전 · 휠 확대</div>
+  </div>
+  <div class="transport">
+    <button class="btn" id="bRst" title="처음으로">처음</button>
+    <button class="btn go" id="bPlay">일시정지</button>
+    <button class="btn" id="bOnly">선택 단계만</button>
+    <label><input type="checkbox" id="cLoop" checked> 반복</label>
+    <span class="sp"></span>
+    <label for="sRate">속도</label>
+    <select id="sRate" style="width:auto"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  </div>
+  <div class="tl" id="tl" aria-label="스킬 타임라인, 클릭하거나 드래그해서 이동"><div id="segs" style="display:flex;flex:1"></div><div id="head"></div></div>
+  <div class="libx">
+    <h3>모델 라이브러리</h3>
+    <div class="drop" id="drop"><label class="btn sm" style="display:inline-flex;align-items:center">.bbmodel 불러오기<input type="file" id="fIn" accept=".bbmodel,.json" multiple hidden></label><span>Blockbench 파일을 여기나 무대에 끌어다 놓으세요. 파일 이름이 모델 ID가 됩니다 (ModelEngine과 같은 규칙).</span></div>
+    <div class="mods" id="mods"></div>
+    <p class="hint" id="libNote">불러온 모델이 없으면 모델 레이어는 프록시 모양(링·구체·검기 등)으로 미리 보여 줍니다.</p>
+  </div>
+</section>
+
+<aside class="panel">
+  <div><label class="lb" for="preset">프리셋</label><select id="preset"></select></div>
+  <div class="two">
+    <div><label class="lb" for="sname">스킬 이름</label><input type="text" id="sname"></div>
+    <div><label class="lb" for="sid">함수 ID (영문)</label><input type="text" id="sid"></div>
+  </div>
+  <div class="row"><label for="gD">대상 거리</label><input type="range" id="gD" min="3" max="16" step="0.5"><output id="oD"></output></div>
+  <div class="row"><label for="gDmg">피해량</label><input type="range" id="gDmg" min="1" max="40" step="1"><output id="oDmg"></output></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="phaseEd"></div>
+</aside>
+</main>
+
+<section class="band">
+  <h2>ModelEngine + MythicMobs로 내보내기</h2>
+  <p class="note">모델 레이어는 투명한 운반용 몹(아머스탠드)을 시전자 기준 위치에 <code>summon</code>하고, 그 몹이 소환되면서 <code>model</code> → <code>state</code>(애니메이션) → <code>scale</code> → <code>tint</code>를 적용하고 정해진 틱 뒤에 <code>remove</code>됩니다. 투사체 모델은 MythicMobs <code>projectile</code>에 ModelEngine <code>vfx</code> 본을 붙입니다. 파티클 레이어는 <code>effect:particles</code>로 함께 나갑니다.</p>
+  <ol>
+    <li>필요한 모델(<span id="needM"></span>)을 <code>plugins/ModelEngine/blueprints/</code> 에 넣고 <code>/meg reload</code></li>
+    <li>스킬 파일은 <code>plugins/MythicMobs/Skills/</code>, 몹 파일은 <code>plugins/MythicMobs/Mobs/</code> 에 아래 이름 그대로 저장 (UTF-8) 후 <code>/mm reload</code></li>
+    <li><code>/mm mobs spawn VFX_Dummy</code> 로 허수아비를 소환하고, 대상 거리만큼 떨어져서 허수아비를 바라보기</li>
+    <li><code id="u2">/mm test cast VFX_fireball</code> 로 스킬 재생 (피해·투사체는 바라보는 대상에게)</li>
+  </ol>
+  <p class="note">좌우가 웹과 반대로 나오면 아래 체크박스를 켜고 다시 복사하세요. 대칭인 모양은 영향이 없습니다. 미리보기는 애니메이션의 블렌드(lerp in/out)와 투사체 포물선을 실제와 다르게 보여 줄 수 있습니다.</p>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="cFlip"> 좌우 반전 (sideOffset·rot 부호 뒤집기)</label>
+  <div class="exp">
+    <div class="files" id="files"></div>
+    <div>
+      <div class="bar"><span class="path" id="fPath"></span><button class="btn sm" id="bCopy">이 파일 복사</button><button class="btn sm" id="bCopyAll">전체 복사</button></div>
+      <pre id="code"></pre>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PH=[{k:'cast',n:'시전',c:'#6fb3ff'},{k:'charge',n:'차징',c:'#b98aff'},{k:'fire',n:'발사',c:'#ff9a3d'},{k:'hit',n:'피격',c:'#ff6262'}];
+// 파티클: c=[시작색,끝색], sz=크기, life=틱, g=중력, dr=감속, up=상승, add=가산혼합
+const PT={
+ dust:{c:null,sz:1,life:[12,30],g:0,dr:.96,up:0,add:1},
+ dust_color_transition:{c:null,sz:1,life:[14,32],g:0,dr:.96,up:0,add:1},
+ flame:{c:['#ffe08a','#ff3d12'],sz:.8,life:[8,20],g:0,dr:.96,up:.002,add:1},
+ soul_fire_flame:{c:['#d8ffff','#1fb8e0'],sz:.8,life:[8,20],g:0,dr:.96,up:.002,add:1},
+ soul:{c:['#bff6ff','#3d8aa0'],sz:1,life:[18,30],g:0,dr:.95,up:.003,add:1},
+ end_rod:{c:['#ffffff','#efe4ff'],sz:.7,life:[30,60],g:0,dr:.91,up:0,add:1},
+ crit:{c:['#fff2b0','#b07a2a'],sz:.6,life:[10,20],g:.04,dr:.72,up:0,add:1},
+ enchanted_hit:{c:['#c4f2ff','#2f7cff'],sz:.6,life:[10,20],g:.04,dr:.72,up:0,add:1},
+ electric_spark:{c:['#ffffff','#fff06a'],sz:.4,life:[4,8],g:0,dr:.96,up:0,add:1},
+ glow:{c:['#e0fff4','#2affb8'],sz:.8,life:[20,40],g:0,dr:.96,up:0,add:1},
+ portal:{c:['#ecb8ff','#6a1fd0'],sz:.7,life:[30,50],g:0,dr:.96,up:0,add:1},
+ witch:{c:['#e0a0ff','#7a1fc2'],sz:.8,life:[10,20],g:0,dr:.96,up:.01,add:1},
+ dragon_breath:{c:['#ffc0f2','#a83ac8'],sz:1,life:[20,40],g:0,dr:.96,up:0,add:1},
+ snowflake:{c:['#ffffff','#b7e2ff'],sz:.7,life:[20,40],g:.006,dr:.96,up:0,add:1},
+ totem_of_undying:{c:['#f6ff6a','#34c84a'],sz:.8,life:[20,40],g:.012,dr:.9,up:0,add:1},
+ happy_villager:{c:['#b0ff80','#3fbf3f'],sz:.7,life:[16,26],g:0,dr:.96,up:0,add:1},
+ sweep_attack:{c:['#ffffff','#cfcfcf'],sz:3.4,life:[3,6],g:0,dr:1,up:0,add:1},
+ cloud:{c:['#ffffff','#c4c8d0'],sz:2,life:[10,24],g:0,dr:.96,up:.004,add:0},
+ smoke:{c:['#6a6a6a','#2a2a2a'],sz:1.1,life:[8,20],g:0,dr:.96,up:.004,add:0},
+ large_smoke:{c:['#7a7a7a','#303030'],sz:2.2,life:[10,24],g:0,dr:.96,up:.004,add:0},
+ explosion:{c:['#ffffff','#8a8a8a'],sz:4,life:[6,16],g:0,dr:1,up:0,add:0}
+};
+const SH={
+ ring:{n:'링',h:'기준점 둘레의 고리. 속도 = 위로 뜨는 힘'},
+ shockwave:{n:'충격파',h:'반경까지 퍼지는 고리. 속도 = 바깥으로 밀리는 힘'},
+ helix:{n:'나선',h:'개수 = 가닥 수, 높이 = 상승 높이, 속도 = 회전 수'},
+ converge:{n:'수렴(차징)',h:'반경 바깥에서 기준점으로 빨려듦. 속도 = 빨려드는 세기'},
+ orb:{n:'구체',h:'기준점을 감싸는 구 껍질. 속도 = 회전(음수면 반대)'},
+ slash:{n:'검기',h:'시전자 앞의 호. 속도 = 대상까지 날아가는 비율(0이면 제자리)',fix:1},
+ beam:{n:'빔',h:'손에서 대상까지 직선. 반경 > 0이면 나선으로 감쌈',fix:1},
+ projectile:{n:'투사체',h:'손에서 대상으로 비행. 높이 = 포물선 높이, 반경 = 탄 크기',fix:1},
+ burst:{n:'폭발',h:'단계 시작과 1/3 지점에 터짐. 속도 = 퍼지는 속도'},
+ pillar:{n:'기둥',h:'기준점에서 솟는 원기둥. 속도 = 상승 속도'},
+ aura:{n:'오라',h:'기준점 주변 무작위 분포. 반경·높이 = 퍼지는 범위'}
+};
+const ANC={self_feet:'시전자 발',self_center:'시전자 몸',hand:'시전자 손',target_feet:'대상 발',target_center:'대상 몸'};
+const SOUNDS=['','entity.blaze.ambient','entity.blaze.shoot','item.firecharge.use','entity.generic.explode','item.trident.return','item.trident.thunder','entity.lightning_bolt.impact','block.beacon.activate','block.beacon.deactivate','entity.evoker.cast_spell','entity.illusioner.cast_spell','block.respawn_anchor.charge','entity.player.attack.sweep','entity.player.attack.crit','block.amethyst_block.chime','entity.player.hurt_freeze','block.glass.break','entity.enderman.teleport','block.portal.ambient','entity.ender_dragon.shoot','entity.wither.shoot','block.end_portal_frame.fill'];
+const ly=(shape,anchor,type,n,r,h,s,o={})=>Object.assign({kind:'particle',shape,anchor,type,n,r,h,s,color:'#ff7a1a',color2:'#ffffff',size:1},o);
+const md=(mid,state,mode,anchor,o={})=>Object.assign({kind:'model',mid,state,mode,anchor,fo:0,so:0,yo:0,scale:1,tint:'#ffffff',speed:1,loop:'ONCE',li:0,lo:0,life:20,delay:0,pid:'vfx',arc:0,proxy:'ring'},o);
+const ph=(dur,sound,layers)=>({dur,sound,layers});
+const PROXY={ring:'마법진(평면 링)',wave:'충격파(퍼지는 원판)',sphere:'구체',crescent:'검기(초승달)',pillar:'기둥',spear:'창/화살',cross:'십자 섬광'};
+const PRESETS=[
+ {name:'화염구',id:'fireball',D:8,dmg:8,phases:[
+  ph(10,'entity.blaze.ambient',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.6,tint:'#ff7a1a',loop:'LOOP',life:26}),ly('ring','self_feet','flame',12,1.2,0,.6)]),
+  ph(16,'item.firecharge.use',[md('vfx_charge_orb','charge','place','hand',{proxy:'sphere',scale:.5,tint:'#ffb347',loop:'HOLD',life:16}),ly('converge','hand','flame',5,1.6,0,1)]),
+  ph(12,'entity.blaze.shoot',[md('vfx_fireball','','projectile','hand',{proxy:'sphere',scale:.45,tint:'#ff5a1f',pid:'ball',arc:.6}),ly('projectile','hand','flame',6,.25,.6,0)]),
+  ph(14,'entity.generic.explode',[md('vfx_explosion','burst','place','target_feet',{proxy:'wave',scale:2.5,tint:'#ff7a1a',life:14}),ly('burst','target_center','flame',30,1,0,.25),ly('burst','target_center','explosion',2,1,0,0)])]},
+ {name:'번개 일격',id:'thunder',D:9,dmg:14,phases:[
+  ph(8,'item.trident.return',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.4,tint:'#bfe8ff',loop:'LOOP',life:26}),ly('aura','self_center','electric_spark',4,1,2,.05)]),
+  ph(18,'block.beacon.activate',[md('vfx_charge_orb','charge','place','hand',{proxy:'sphere',scale:.4,tint:'#e8f8ff',loop:'HOLD',life:18}),ly('helix','self_feet','end_rod',3,.9,2.2,2)]),
+  ph(8,'item.trident.thunder',[ly('beam','hand','end_rod',24,0,0,0),ly('beam','hand','electric_spark',16,.25,0,0)]),
+  ph(16,'entity.lightning_bolt.impact',[md('vfx_lightning_pillar','strike','place','target_feet',{proxy:'pillar',scale:1,tint:'#dff4ff',life:16}),ly('shockwave','target_feet','electric_spark',28,3.5,0,1),ly('burst','target_center','crit',24,.8,0,.4)])]},
+ {name:'영혼 검기',id:'soul_slash',D:7,dmg:10,phases:[
+  ph(6,'entity.evoker.cast_spell',[ly('ring','self_feet','soul_fire_flame',16,1,0,.3)]),
+  ph(12,'block.respawn_anchor.charge',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.2,tint:'#4ff0ff',loop:'LOOP',life:12}),ly('converge','hand','soul',4,1.4,0,1)]),
+  ph(14,'entity.player.attack.sweep',[md('vfx_slash','slash','place','self_feet',{proxy:'crescent',fo:1.2,yo:1.1,scale:2,tint:'#4ff0ff',life:10}),ly('slash','hand','soul_fire_flame',20,1.8,0,1)]),
+  ph(12,'entity.player.attack.crit',[md('vfx_hit_spark','hit','place','target_center',{proxy:'cross',scale:1.2,tint:'#4ff0ff',life:8}),ly('burst','target_center','soul_fire_flame',30,.8,0,.2)])]},
+ {name:'서리 충격파',id:'frost_wave',D:8,dmg:9,phases:[
+  ph(10,'block.amethyst_block.chime',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.5,tint:'#bfe6ff',loop:'LOOP',life:24}),ly('aura','self_center','snowflake',4,1.2,2,.02)]),
+  ph(14,'entity.player.hurt_freeze',[ly('converge','self_center','dust_color_transition',8,2,0,1,{color:'#e0f6ff',color2:'#3aa0ff',size:1.2})]),
+  ph(16,'block.glass.break',[md('vfx_frost_wave','expand','place','self_feet',{proxy:'wave',scale:8,tint:'#9fdcff',life:16}),ly('shockwave','self_feet','snowflake',20,8,0,.5)]),
+  ph(16,'block.glass.break',[md('vfx_ice_spike','rise','place','target_feet',{proxy:'pillar',scale:.8,tint:'#9fdcff',loop:'HOLD',life:30}),ly('burst','target_center','cloud',12,1,0,.05)])]},
+ {name:'공허 구체',id:'void_orb',D:9,dmg:16,phases:[
+  ph(12,'entity.enderman.teleport',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.8,tint:'#b05cff',loop:'LOOP',life:32}),ly('ring','self_feet','portal',20,1.5,0,.2)]),
+  ph(20,'block.portal.ambient',[md('vfx_charge_orb','charge','place','hand',{proxy:'sphere',scale:.8,tint:'#7a2bd8',loop:'HOLD',life:20}),ly('converge','hand','portal',8,2.5,0,1)]),
+  ph(14,'entity.ender_dragon.shoot',[md('vfx_void_orb','','projectile','hand',{proxy:'sphere',scale:.6,tint:'#b23fd0',pid:'orb',arc:1.5}),ly('projectile','hand','dragon_breath',8,.35,1.5,0)]),
+  ph(20,'entity.generic.explode',[md('vfx_void_burst','burst','place','target_center',{proxy:'sphere',scale:2,tint:'#b23fd0',life:20}),ly('shockwave','target_feet','dragon_breath',24,3,0,1)])]}
+];
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S,presetIdx=0;
+try{const sv=JSON.parse(localStorage.getItem('vfxlab-v2')||'null');if(sv&&sv.S&&sv.S.phases){S=sv.S;presetIdx=sv.p??-1}}catch(e){}
+if(!S)S=clone(PRESETS[0]);
+let selP=2,selL=0;
+const save=()=>{try{localStorage.setItem('vfxlab-v2',JSON.stringify({S,p:presetIdx}))}catch(e){}};
+
+// ---------- 난수 / 수학 ----------
+const mkR=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gs=R=>(R()+R()+R()-1.5)*1.15;
+const sph=R=>{const z=R()*2-1,a=R()*6.2832,q=Math.sqrt(1-z*z);return[Math.cos(a)*q,z,Math.sin(a)*q]};
+const ease=t=>1-(1-t)*(1-t);
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const anc=(a,D)=>({self_feet:[0,.05,0],self_center:[0,1,0],hand:[-.35,1.3,.6],target_feet:[0,.05,D],target_center:[0,1.3,D]})[a]||[0,0,0];
+
+// ---------- 모양: 틱마다 생성 명령 ----------
+function emit(L,i,dur,D,R,out){
+ const t=dur>1?i/(dur-1):0,n=Math.max(1,Math.round(L.n)),r=+L.r,h=+L.h,s=+L.s,A=anc(L.anchor,D),H=anc('hand',D),T=anc('target_center',D),TAU=6.28318;
+ const pt=(x,y,z,vx=0,vy=0,vz=0)=>out.push({p:[x,y,z],v:[vx,vy,vz]});
+ switch(L.shape){
+ case'ring':for(let k=0;k<n;k++){const a=k/n*TAU+t*3.1416;pt(A[0]+Math.cos(a)*r,A[1]+.1,A[2]+Math.sin(a)*r,0,.02*s,0)}break;
+ case'shockwave':{const RR=.3+(r-.3)*ease(t);for(let k=0;k<n;k++){const a=k/n*TAU+i*.21,c=Math.cos(a),sn=Math.sin(a);pt(A[0]+c*RR,A[1]+.1,A[2]+sn*RR,c*.08*s,.02,sn*.08*s)}break}
+ case'helix':for(let k=0;k<n;k++){const a=k/n*TAU+t*s*TAU;pt(A[0]+Math.cos(a)*r,A[1]+t*h,A[2]+Math.sin(a)*r)}break;
+ case'converge':for(let k=0;k<n;k++){const d=sph(R),q=r*(.7+.3*R());pt(A[0]+d[0]*q,A[1]+d[1]*q,A[2]+d[2]*q,-d[0]*q*.09*s,-d[1]*q*.09*s,-d[2]*q*.09*s)}break;
+ case'orb':{const rot=t*s*TAU;for(let k=0;k<n;k++){const y=1-2*(k+.5)/n,q=Math.sqrt(1-y*y),a=k*2.39996+rot;pt(A[0]+Math.cos(a)*q*r,A[1]+y*r,A[2]+Math.sin(a)*q*r)}break}
+ case'slash':{const cz=.9+t*Math.max(0,D-1.6)*s,rev=Math.min(1,(i+1)/3);for(let k=0;k<n;k++){const a=-1.25+2.5*(n>1?k/(n-1):.5)*rev;pt(Math.sin(a)*r,1.25+Math.sin(a)*r*.3,cz+(Math.cos(a)-1)*r*.55,0,0,s>0?.02:0)}break}
+ case'beam':{const f=Math.min(1,t*3+.08),dx=T[0]-H[0],dy=T[1]-H[1],dz=T[2]-H[2],len=Math.hypot(dx,dy,dz);for(let k=0;k<n;k++){const u=(k+(i*.37)%1)/n*f;let x=H[0]+dx*u,y=H[1]+dy*u,z=H[2]+dz*u;if(r>0){const a=u*len*2.4+i*.5+(k%2)*3.1416;x+=Math.cos(a)*r;y+=Math.sin(a)*r}pt(x,y,z)}break}
+ case'projectile':{const P=[H[0]+(T[0]-H[0])*t,H[1]+(T[1]-H[1])*t+Math.sin(Math.PI*t)*h,H[2]+(T[2]-H[2])*t];for(let k=0;k<n;k++){const y=1-2*(k+.5)/n,q=Math.sqrt(1-y*y),a=k*2.39996+i;pt(P[0]+Math.cos(a)*q*r,P[1]+y*r,P[2]+Math.sin(a)*q*r)}break}
+ case'burst':if(i===0||i===Math.floor(dur/3))out.push({c:1,p:A,d:[r*.3,r*.3,r*.3],n,s});break;
+ case'pillar':for(let k=0;k<n;k++){const a=k/n*TAU+i*.4,y=((k/n)+i*.13)%1*h;pt(A[0]+Math.cos(a)*r,A[1]+y,A[2]+Math.sin(a)*r,0,.05*s,0)}break;
+ case'aura':out.push({c:1,p:A,d:[r*.5,h*.4,r*.5],n,s});break;
+ }
+}
+
+// ---------- 3D 무대 ----------
+const cv=$('#cv'),fig=$('#fig');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0b0f1a');scene.fog=new THREE.Fog('#0b0f1a',22,60);
+const cam=new THREE.PerspectiveCamera(50,1,.1,200);
+scene.add(new THREE.HemisphereLight(0x8fa0ff,0x1c2a12,.75));
+const moon=new THREE.DirectionalLight(0xd6dcff,.7);moon.position.set(-6,12,-4);scene.add(moon);
+const tex=(fn,sz=16)=>{const c=document.createElement('canvas');c.width=c.height=sz;fn(c.getContext('2d'),sz);const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const noisy=(base,shades,seed)=>(x,n)=>{const R=mkR(seed);x.fillStyle=base;x.fillRect(0,0,n,n);for(let i=0;i<n*n;i++)if(R()<.45){x.fillStyle=shades[Math.floor(R()*shades.length)];x.fillRect(i%n,Math.floor(i/n),1,1)}};
+const grassFn=noisy('#5a9e36',['#4b8a2c','#6bb443','#3f7a25','#62a83c'],3);
+const lam=(c,map)=>new THREE.MeshLambertMaterial(map?{map}:{color:c});
+let ground=null;
+function buildGround(D){
+ if(ground){scene.remove(ground);ground.geometry.dispose();ground.material.forEach(m=>{m.map&&m.map.dispose();m.dispose()})}
+ const W=26,L=Math.ceil(D)+16;
+ const top=tex((x,n)=>{grassFn(x,n);x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,15,16,1);x.fillRect(15,0,1,16)});top.repeat.set(W,L);
+ const side=()=>{const t=tex((x,n)=>{noisy('#86603e',['#6e4d30','#9a7150','#5c3f27'],5)(x,n);x.fillStyle='#5a9e36';x.fillRect(0,0,16,3);x.fillStyle='#4b8a2c';for(let i=0;i<16;i+=3)x.fillRect(i,3,1,1+(i%2))});return t};
+ const sx=side();sx.repeat.set(L,1);const sz=side();sz.repeat.set(W,1);
+ const mats=[lam(0,sx),lam(0,sx),lam(0,top),lam('#3d2a1a'),lam(0,sz),lam(0,sz)];
+ ground=new THREE.Mesh(new THREE.BoxGeometry(W,1,L),mats);ground.position.set(0,-.5,D/2);scene.add(ground);
+}
+// 별, 네모 달
+{const g=new THREE.BufferGeometry(),R=mkR(9),a=[];for(let i=0;i<700;i++){const d=sph(R);if(d[1]<.05)d[1]=Math.abs(d[1])+.05;a.push(d[0]*90,d[1]*90,d[2]*90)}g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false})));
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({color:'#f2efd4',fog:false}));m.position.set(-38,42,-46);m.lookAt(0,0,0);scene.add(m)}
+const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b};
+// 시전자: 직접 만든 마법사 캐릭터
+const caster=new THREE.Group();scene.add(caster);
+const robe=lam('#3b2f6b'),robeD=lam('#2a2150'),trim=lam('#d4a53a');
+const face=tex((x)=>{x.fillStyle='#2a2150';x.fillRect(0,0,16,16);x.fillStyle='#c99a74';x.fillRect(3,5,10,9);x.fillStyle='#5ff0ff';x.fillRect(5,8,2,2);x.fillRect(9,8,2,2);x.fillStyle='#9a6e4e';x.fillRect(6,12,4,1)});
+caster.add(box(.25,.75,.25,robeD,.125,.375,0),box(.25,.75,.25,robeD,-.125,.375,0),box(.5,.75,.28,robe,0,1.125,0),box(.52,.08,.3,trim,0,.82,0));
+caster.add(box(.5,.5,.5,[robeD,robeD,robeD,robeD,lam(0,face),robeD],0,1.75,0));
+const arm=x=>{const g=new THREE.Group();g.position.set(x,1.47,0);g.add(box(.24,.75,.24,robe,0,-.33,0),box(.25,.1,.25,trim,0,-.66,0));caster.add(g);return g};
+const armR=arm(-.37),armL=arm(.37);
+// 허수아비
+const dummy=new THREE.Group();scene.add(dummy);
+const wood=lam('#8a6436'),hayT=tex(noisy('#c9a63a',['#b08d2a','#dcbb4f','#9c7a22'],7)),hay=new THREE.MeshLambertMaterial({map:hayT});
+const tgt=tex(x=>{x.fillStyle='#f4eee4';x.fillRect(0,0,16,16);x.fillStyle='#d0362c';x.fillRect(2,2,12,12);x.fillStyle='#f4eee4';x.fillRect(4,4,8,8);x.fillStyle='#d0362c';x.fillRect(6,6,4,4)});
+const headM=new THREE.MeshLambertMaterial({map:tgt});
+const dMats=[wood,hay,headM];
+dummy.add(box(.2,1.1,.2,wood,0,.55,0),box(.72,.72,.42,hay,0,1.3,0),box(1.1,.12,.12,wood,0,1.48,0),box(.46,.46,.46,headM,0,1.92,0));
+
+// ---------- 파티클 풀 ----------
+const VS=`attribute float size;attribute vec3 col;attribute float alpha;uniform float scale;varying vec3 vC;varying float vA;
+void main(){vC=col;vA=alpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*scale/-mv.z;gl_Position=projectionMatrix*mv;}`;
+const FS=`varying vec3 vC;varying float vA;void main(){vec2 q=floor(gl_PointCoord*4.);float e=(q.x==0.||q.y==0.||q.x==3.||q.y==3.)?.62:1.;gl_FragColor=vec4(vC*e,vA);}`;
+function Pool(max,blend){
+ const g=new THREE.BufferGeometry(),pos=new Float32Array(max*3),col=new Float32Array(max*3),siz=new Float32Array(max),alp=new Float32Array(max);
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('col',new THREE.BufferAttribute(col,3));g.setAttribute('size',new THREE.BufferAttribute(siz,1));g.setAttribute('alpha',new THREE.BufferAttribute(alp,1));
+ const m=new THREE.ShaderMaterial({uniforms:{scale:{value:400}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,blending:blend});
+ const pts=new THREE.Points(g,m);pts.frustumCulled=false;scene.add(pts);
+ return{max,a:[],g,pos,col,siz,alp,m};
+}
+const pools=[Pool(14000,THREE.NormalBlending),Pool(14000,THREE.AdditiveBlending)];
+let R=mkR(7);
+function spawn(L,ty,x,y,z,vx,vy,vz){
+ const pool=pools[ty.add];if(pool.a.length>=pool.max)return;
+ let c0,c1,sz=ty.sz;
+ if(L.type==='dust'){c0=hex(L.color);c1=c0.map(v=>v*.7);sz=L.size}
+ else if(L.type==='dust_color_transition'){c0=hex(L.color);c1=hex(L.color2);sz=L.size}
+ else{c0=hex(ty.c[0]);c1=hex(ty.c[1])}
+ pool.a.push({x,y,z,vx:vx+(R()-.5)*.01,vy:vy+(R()-.5)*.01,vz:vz+(R()-.5)*.01,l:0,m:ty.life[0]+R()*(ty.life[1]-ty.life[0]),g:ty.g,dr:ty.dr,up:ty.up,c0,c1,sz:sz*.13*(.8+R()*.4)});
+}
+function spawnCmd(cm,L){const ty=PT[L.type]||PT.flame;
+ if(cm.c){for(let j=0;j<cm.n;j++)spawn(L,ty,cm.p[0]+gs(R)*cm.d[0],cm.p[1]+gs(R)*cm.d[1],cm.p[2]+gs(R)*cm.d[2],gs(R)*cm.s,gs(R)*cm.s,gs(R)*cm.s)}
+ else spawn(L,ty,cm.p[0],cm.p[1],cm.p[2],cm.v[0],cm.v[1],cm.v[2])}
+function upd(dt){for(const pool of pools){const a=pool.a;for(let i=a.length-1;i>=0;i--){const p=a[i];p.l+=dt;if(p.l>=p.m){a[i]=a[a.length-1];a.pop();continue}
+ const d=Math.pow(p.dr,dt);p.vx*=d;p.vz*=d;p.vy=p.vy*d-p.g*dt+p.up*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.03){p.y=.03;p.vy=0;p.vx*=.6;p.vz*=.6}}}}
+function drawPools(){for(const pool of pools){const a=pool.a,n=a.length;for(let i=0;i<n;i++){const p=a[i],f=p.l/p.m,i3=i*3;
+ pool.pos[i3]=p.x;pool.pos[i3+1]=p.y;pool.pos[i3+2]=p.z;
+ pool.col[i3]=p.c0[0]+(p.c1[0]-p.c0[0])*f;pool.col[i3+1]=p.c0[1]+(p.c1[1]-p.c0[1])*f;pool.col[i3+2]=p.c0[2]+(p.c1[2]-p.c0[2])*f;
+ pool.siz[i]=p.sz*(1-.45*f);pool.alp[i]=1-f*f}
+ pool.g.setDrawRange(0,n);for(const k of['position','col','size','alpha'])pool.g.attributes[k].needsUpdate=true}}
+
+// ---------- ModelEngine 모델 (.bbmodel 미리보기) ----------
+const D2R=Math.PI/180,MODELS={};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const dp=d=>d?[num(d.x),num(d.y),num(d.z)]:[0,0,0];
+function parseBB(json,id){
+ const res=json.resolution||{width:16,height:16};
+ const texs=(json.textures||[]).map(t=>{const img=new Image(),tx=new THREE.Texture(img);tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.generateMipmaps=false;img.onload=()=>{tx.needsUpdate=true};img.src=t.source||'';return{tx,uw:t.uv_width||res.width||16,uh:t.uv_height||res.height||16,uuid:t.uuid,id:t.id}});
+ const anims={};
+ for(const a of json.animations||[]){const bones={};
+  for(const[k,an]of Object.entries(a.animators||{})){const ch={};
+   for(const kf of an.keyframes||[])(ch[kf.channel]=ch[kf.channel]||[]).push({t:num(kf.time),v:dp(kf.data_points&&kf.data_points[0]),i:kf.interpolation});
+   for(const c in ch)ch[c].sort((x,y)=>x.t-y.t);bones[k]=ch;if(an.name)bones['n:'+an.name]=ch}
+  anims[a.name]={len:num(a.length),bones}}
+ return{id,json,texs,anims}}
+const FN=['east','west','up','down','south','north'];
+function buildBB(lib){const J=lib.json,emap={},gmap={},bones={},mats=[],cache=new Map();
+ for(const e of J.elements||[])emap[e.uuid]=e;for(const g of J.groups||[])gmap[g.uuid]=g;
+ const hidden=new THREE.MeshBasicMaterial({visible:false});
+ const matFor=t=>{if(!cache.has(t)){const m=new THREE.MeshBasicMaterial({map:t.tx,transparent:true,alphaTest:.05,side:THREE.DoubleSide});cache.set(t,m);mats.push(m)}return cache.get(t)};
+ const rot=(o,r)=>{o.rotation.order='ZYX';if(Array.isArray(r))o.rotation.set(num(r[0])*D2R,num(r[1])*D2R,num(r[2])*D2R)};
+ function cube(e,parent,po){if(e.type&&e.type!=='cube')return;if(e.visibility===false)return;
+  const f=e.from||[0,0,0],t=e.to||[0,0,0],inf=num(e.inflate),o=e.origin||[0,0,0];
+  const g=new THREE.BoxGeometry(Math.max(Math.abs(t[0]-f[0])+inf*2,.001),Math.max(Math.abs(t[1]-f[1])+inf*2,.001),Math.max(Math.abs(t[2]-f[2])+inf*2,.001));
+  const uv=g.attributes.uv,fm=[];
+  FN.forEach((fn,fi)=>{const fc=e.faces&&e.faces[fn],ti=fc?fc.texture:null;
+   const tx=ti===null||ti===undefined||ti===false?null:(typeof ti==='number'?lib.texs[ti]:lib.texs.find(x=>x.uuid===ti||String(x.id)===String(ti)));
+   if(!fc||!tx){fm.push(hidden);return}fm.push(matFor(tx));
+   const u=fc.uv||[0,0,0,0],cw=[[u[0],u[1]],[u[2],u[1]],[u[2],u[3]],[u[0],u[3]]],sh=Math.round(num(fc.rotation)/90),vk=[0,1,3,2];
+   for(let v=0;v<4;v++){const c=cw[((vk[v]-sh)%4+4)%4];uv.setXY(fi*4+v,c[0]/tx.uw,1-c[1]/tx.uh)}});
+  const piv=new THREE.Group();piv.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);rot(piv,e.rotation);
+  const m=new THREE.Mesh(g,fm);m.position.set((f[0]+t[0])/2-o[0],(f[1]+t[1])/2-o[1],(f[2]+t[2])/2-o[2]);piv.add(m);parent.add(piv)}
+ function node(n,parent,po){if(typeof n==='string'){const e=emap[n];if(e)cube(e,parent,po);return}
+  const g=Object.assign({},gmap[n.uuid]||{},n);if(g.visibility===false)return;
+  const o=g.origin||[0,0,0],obj=new THREE.Group();obj.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);rot(obj,g.rotation);
+  bones[g.uuid]={obj,p:obj.position.clone(),r:obj.rotation.clone(),name:g.name};parent.add(obj);
+  for(const c of g.children||[])node(c,obj,o)}
+ const root=new THREE.Group();for(const n of J.outliner||[])node(n,root,[0,0,0]);
+ return{root,bones,mats}}
+function samp(k,t){if(t<=k[0].t)return k[0].v;for(let i=0;i<k.length-1;i++){const a=k[i],b=k[i+1];if(t<b.t){if(a.i==='step')return a.v;const f=(t-a.t)/((b.t-a.t)||1);return[a.v[0]+(b.v[0]-a.v[0])*f,a.v[1]+(b.v[1]-a.v[1])*f,a.v[2]+(b.v[2]-a.v[2])*f]}}return k[k.length-1].v}
+function applyAnim(b,an,t){for(const k in b.bones){const B=b.bones[k];B.obj.position.copy(B.p);B.obj.rotation.copy(B.r);B.obj.scale.set(1,1,1);
+  if(!an)continue;const ch=an.bones[k]||an.bones['n:'+B.name];if(!ch)continue;
+  if(ch.rotation&&ch.rotation.length){const v=samp(ch.rotation,t);B.obj.rotation.x-=v[0]*D2R;B.obj.rotation.y-=v[1]*D2R;B.obj.rotation.z+=v[2]*D2R}
+  if(ch.position&&ch.position.length){const v=samp(ch.position,t);B.obj.position.x-=v[0];B.obj.position.y+=v[1];B.obj.position.z+=v[2]}
+  if(ch.scale&&ch.scale.length){const v=samp(ch.scale,t);B.obj.scale.set(v[0],v[1],v[2])}}}
+// 프록시: 모델 파일이 없을 때 대신 보여 줄 모양
+function buildProxy(kind){const mats=[];
+ const M=(o={})=>{const m=new THREE.MeshBasicMaterial(Object.assign({color:0xffffff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide},o));mats.push(m);return m};
+ const g=new THREE.Group(),flat=(geo,y=.06)=>{const x=new THREE.Mesh(geo,M());x.rotation.x=-Math.PI/2;x.position.y=y;g.add(x);return x};
+ switch(kind){
+ case'ring':flat(new THREE.RingGeometry(.86,1,48));flat(new THREE.RingGeometry(.52,.58,6),.07);flat(new THREE.RingGeometry(.52,.58,3),.08).rotation.z=Math.PI;break;
+ case'wave':flat(new THREE.RingGeometry(.8,1,48),.08);break;
+ case'sphere':g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),M({opacity:.55})),new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),M({wireframe:true,opacity:.6})));break;
+ case'crescent':flat(new THREE.RingGeometry(.72,1,32,1,Math.PI*1.12,Math.PI*.76),0);break;
+ case'pillar':{const a=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,3,16,1,true),M({opacity:.6})),b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,3.4,12,1,true),M());a.position.y=1.5;b.position.y=1.7;g.add(a,b);break}
+ case'spear':{const a=new THREE.Mesh(new THREE.ConeGeometry(.18,1.4,8),M());a.rotation.x=Math.PI/2;g.add(a);break}
+ case'cross':for(const r of[.785,-.785]){const a=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.2),M());a.rotation.z=r;g.add(a)}break;
+ default:g.add(new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),M()))}
+ return{root:g,mats}}
+function proxyAnim(it,f){const g=it.b.root,a=it.age,k=it.L.proxy,proj=it.L.mode==='projectile';
+ const op=proj?1:Math.min(1,a/2)*(f>.7?(1-f)/.3:1);for(const m of it.b.mats)m.opacity=(m.wireframe?.6:.85)*op;
+ const sIn=Math.min(1,a/3);g.scale.set(sIn,sIn,sIn);g.rotation.set(0,0,0);
+ if(k==='ring')g.rotation.y=a*.06;
+ else if(k==='wave'){const s=.12+.88*ease(f);g.scale.set(s,1,s)}
+ else if(k==='sphere'){const s=sIn*(1+.08*Math.sin(a*.6));g.scale.set(s,s,s)}
+ else if(k==='crescent')g.rotation.y=-.7+1.4*ease(Math.min(1,f*1.6));
+ else if(k==='pillar')g.scale.set(1,ease(Math.min(1,f*3))+.001,1);
+ else if(k==='cross')g.rotation.z=a*.08}
+const insts=[];
+function spawnModel(L,P){const lib=MODELS[(L.mid||'').toLowerCase()];let b,isBB=!!lib;
+ if(lib){b=buildBB(lib);b.root.scale.setScalar(1/16);b.root.rotation.y=Math.PI}else b=buildProxy(L.proxy);
+ const holder=new THREE.Group(),inner=new THREE.Group();inner.add(b.root);holder.add(inner);inner.scale.setScalar(+L.scale||1);
+ const tc=new THREE.Color(L.tint||'#ffffff');for(const m of b.mats)m.color.copy(tc);scene.add(holder);
+ const life=L.mode==='projectile'?Math.max(1,P.dur-(+L.delay||0)):Math.max(1,+L.life||1);
+ insts.push({holder,b,L,age:0,life,isBB,an:isBB?lib.anims[L.state]||null:null})}
+function dropInst(it){scene.remove(it.holder);it.holder.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()});for(const m of it.b.mats)m.dispose()}
+function ageInsts(dt){for(let i=insts.length-1;i>=0;i--){insts[i].age+=dt;if(insts[i].age>=insts[i].life){dropInst(insts[i]);insts.splice(i,1)}}}
+function updInsts(){const D=S.D,H=anc('hand',D),T=anc('target_center',D);
+ for(const it of insts){const L=it.L,f=Math.min(1,it.age/it.life);
+  if(L.mode==='projectile')it.holder.position.set(H[0]+(T[0]-H[0])*f,H[1]+(T[1]-H[1])*f+Math.sin(Math.PI*f)*(+L.arc||0),H[2]+(T[2]-H[2])*f);
+  else{const A=anc(L.anchor,D);it.holder.position.set(A[0]-(+L.so||0),A[1]+(+L.yo||0),A[2]+(+L.fo||0))}
+  if(!it.isBB){proxyAnim(it,f);continue}
+  let t=it.age/20*(+L.speed||1);const an=it.an;
+  if(an&&an.len>0){const mode=L.loop||'ONCE';if(mode==='LOOP')t%=an.len;else if(t>an.len){if(mode==='HOLD')t=an.len;else{applyAnim(it.b,null,0);continue}}}
+  applyAnim(it.b,an,t)}}
+
+// ---------- 재생 ----------
+let tick=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,rate=1,loop=true,only=-1,hurtT=99;
+const dmgs=[];const ov=$('#ov');
+const total=()=>S.phases.reduce((a,p)=>a+p.dur,0);
+const pStart=i=>S.phases.slice(0,i).reduce((a,p)=>a+p.dur,0);
+function phaseAt(k){let s=0;for(let i=0;i<4;i++){const d=S.phases[i].dur;if(k<s+d)return{i,loc:k-s,start:s};s+=d}return null}
+function hurt(){hurtT=0;const el=document.createElement('div');el.className='dmg';el.textContent='-'+S.dmg;ov.appendChild(el);dmgs.push({el,l:0,x:(Math.random()-.5)*.6,z:S.D})}
+function stepTick(k){const p=phaseAt(k);if(!p||(only>=0&&p.i!==only))return;const P=S.phases[p.i];
+ if(p.i===3&&p.loc===0)hurt();
+ for(const L of P.layers){if(L.kind==='model'){if(p.loc===Math.min(+L.delay||0,P.dur-1))spawnModel(L,P);continue}const out=[];emit(L,p.loc,P.dur,S.D,R,out);for(const c of out)spawnCmd(c,L)}}
+function advance(dt){const prev=tick;tick+=dt;for(let k=Math.ceil(prev);k<tick;k++)stepTick(k);upd(dt);ageInsts(dt);hurtT+=dt;
+ for(let i=dmgs.length-1;i>=0;i--){dmgs[i].l+=dt;if(dmgs[i].l>26){dmgs[i].el.remove();dmgs.splice(i,1)}}}
+function reset(){for(const p of pools)p.a.length=0;for(const it of insts)dropInst(it);insts.length=0;for(const d of dmgs)d.el.remove();dmgs.length=0;hurtT=99;R=mkR(7);tick=only>=0?pStart(only):0}
+function seek(target){only=-1;reset();while(tick<target-1e-6)advance(Math.min(1,target-tick));syncBtns()}
+const endTick=()=>only>=0?pStart(only)+S.phases[only].dur+20:total()+20;
+function pose(k){const p=phaseAt(Math.floor(k));let rA=0,lA=0,lean=0;
+ if(p){const P=S.phases[p.i],t=Math.min(1,(k-p.start)/P.dur);
+  if(p.i===0){rA=lA=-2.6*ease(t)}
+  else if(p.i===1){rA=lA=-2.6+1.1*ease(Math.min(1,t*2));const sh=Math.sin(k*2.1)*.06;rA+=sh;lA-=sh}
+  else if(p.i===2){rA=-1.5-.25*Math.sin(Math.min(1,t*3)*Math.PI);lA=-.4;lean=.16*Math.sin(Math.min(1,t*2.5)*Math.PI)}
+  else{const e=ease(t);rA=-1.5*(1-e);lA=-.4*(1-e)}}
+ armR.rotation.x=rA;armL.rotation.x=lA;caster.rotation.x=lean;
+ dummy.position.z=S.D;dummy.rotation.x=hurtT<30?.35*Math.sin(hurtT*.8)*Math.exp(-hurtT*.14):0;
+ const red=hurtT<8?0x990000:0;for(const m of dMats)m.emissive.setHex(red)}
+
+// ---------- 카메라 ----------
+const C={yaw:2.25,pitch:.32,dist:13};
+const views={q:[2.25,.32,1],s:[1.5708,.2,1],b:[3.1416,.28,.85],t:[1.5708,1.25,1.15]};
+function setView(v){const a=views[v];C.yaw=a[0];C.pitch=a[1];C.dist=(S.D+5)*a[2]}
+function placeCam(){const c=new THREE.Vector3(0,1.1,S.D/2);cam.position.set(c.x+C.dist*Math.cos(C.pitch)*Math.sin(C.yaw),c.y+C.dist*Math.sin(C.pitch),c.z+C.dist*Math.cos(C.pitch)*Math.cos(C.yaw));cam.lookAt(c)}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;C.yaw-=(e.clientX-drag.x)*.008;C.pitch=Math.max(.02,Math.min(1.45,C.pitch+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}});
+const endDrag=()=>{drag=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('wheel',e=>{e.preventDefault();C.dist=Math.max(3,Math.min(45,C.dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+const ro=new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const sc=h*renderer.getPixelRatio()/(2*Math.tan(25*Math.PI/180));for(const p of pools)p.m.uniforms.scale.value=sc});ro.observe(fig);
+
+// ---------- 루프 ----------
+const tkR=$('#tkR'),phR=$('#phR'),pcR=$('#pcR'),head=$('#head');
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(playing){advance(dt*20*rate);if(tick>=endTick()){if(loop)reset();else{playing=false;syncBtns()}}}
+ pose(tick);updInsts();drawPools();placeCam();renderer.render(scene,cam);
+ const w=fig.clientWidth,h=fig.clientHeight,v=new THREE.Vector3();
+ for(const d of dmgs){v.set(d.x,2.4+d.l*.05,d.z).project(cam);d.el.style.left=((v.x+1)/2*w)+'px';d.el.style.top=((1-v.y)/2*h)+'px';d.el.style.opacity=Math.min(1,(26-d.l)/8)}
+ const T=total(),k=Math.floor(tick),p=phaseAt(k);
+ tkR.textContent=`TICK ${Math.min(k,T)}/${T}  ${(Math.min(tick,T)/20).toFixed(2)}S`;
+ phR.textContent=p?PH[p.i].n+' 단계':(k>=T?'잔상 정리 중':'대기');phR.style.color=p?PH[p.i].c:'#c9d1de';
+ pcR.textContent=`${pools[0].a.length+pools[1].a.length} P · ${insts.length} MODEL`;
+ head.style.left=`calc(${Math.min(1,tick/(T+20))*100}% - 1px)`;
+ requestAnimationFrame(frame)}
+
+// ---------- UI ----------
+const bPlay=$('#bPlay'),bOnly=$('#bOnly');
+function syncBtns(){bPlay.textContent=playing?'일시정지':'재생';bOnly.setAttribute('aria-pressed',only>=0)}
+bPlay.onclick=()=>{if(!playing&&tick>=endTick()-.01)reset();playing=!playing;syncBtns()};
+$('#bRst').onclick=()=>{only=-1;reset();syncBtns()};
+bOnly.onclick=()=>{only=selP;reset();playing=true;syncBtns()};
+$('#cLoop').onchange=e=>loop=e.target.checked;
+$('#sRate').onchange=e=>rate=+e.target.value;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();bPlay.click()}});
+
+$('#preset').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')+'<option value="-1">편집한 스킬</option>';
+$('#preset').onchange=e=>{const i=+e.target.value;if(i<0)return;presetIdx=i;S=clone(PRESETS[i]);selL=0;buildGround(S.D);setView('q');changed(true);only=-1;reset();playing=true;syncBtns()};
+const sid=()=>(S.id||'').toLowerCase().replace(/[^a-z0-9_]/g,'_')||'skill';
+function fillGlobal(){$('#preset').value=String(presetIdx);$('#sname').value=S.name;$('#sid').value=S.id;$('#gD').value=S.D;$('#oD').textContent=S.D;$('#gDmg').value=S.dmg;$('#oDmg').textContent=S.dmg}
+$('#sname').oninput=e=>{S.name=e.target.value;touch()};
+$('#sid').oninput=e=>{S.id=e.target.value;touch()};
+$('#gD').oninput=e=>{S.D=+e.target.value;$('#oD').textContent=S.D;buildGround(S.D);touch()};
+$('#gDmg').oninput=e=>{S.dmg=+e.target.value;$('#oDmg').textContent=S.dmg;touch()};
+function touch(){presetIdx=-1;$('#preset').value='-1';changed()}
+
+function renderTabs(){$('#tabs').innerHTML=PH.map((p,i)=>`<button class="tab" role="tab" aria-selected="${i===selP}" data-p="${i}" style="border-bottom-color:${i===selP?p.c:'#000'};${i===selP?'background:#232a38':''}">${p.n}<small>${S.phases[i].dur}T</small></button>`).join('');
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{selP=+b.dataset.p;selL=0;renderTabs();renderPhase();renderTL()})}
+const rng=(k,lab,min,max,step,val,dis)=>`<div class="row${dis?' dis':''}"><label for="f-${k}">${lab}</label><input type="range" id="f-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${val}"${dis?' disabled':''}><output id="o-${k}">${val}</output></div>`;
+const opts=(obj,cur)=>Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}"${k===cur?' selected':''}>${esc(v)}</option>`).join('');
+const chipLabel=l=>l.kind==='model'?`<span class="kb">모델</span>${esc(l.mid||'(ID 없음)')}`:`<span class="kb">파티클</span>${esc(SH[l.shape].n)} · ${esc(l.type)}`;
+function modelEd(L,P){const lib=MODELS[(L.mid||'').toLowerCase()],proj=L.mode==='projectile',an=lib&&lib.anims[L.state];
+ const st=lib?`<p class="hint ok">불러온 모델로 미리보기 · 애니메이션: ${Object.keys(lib.anims).map(esc).join(', ')||'없음'}${an?` · '${esc(L.state)}' ${Math.round(an.len*20)}틱`:''}</p>`:`<p class="hint warn">${esc(L.mid||'?')}.bbmodel 을 불러오지 않아 프록시 모양으로 미리 봅니다.</p>`;
+ const dl=`<datalist id="dlM">${Object.keys(MODELS).map(k=>`<option value="${esc(k)}">`).join('')}</datalist><datalist id="dlA">${(lib?Object.keys(lib.anims):[]).map(k=>`<option value="${esc(k)}">`).join('')}</datalist>`;
+ let h=`<div class="two"><div><label class="lb" for="f-mid">모델 ID</label><input type="text" id="f-mid" data-k="mid" list="dlM" value="${esc(L.mid)}"></div>
+ <div><label class="lb" for="f-mode">방식</label><select id="f-mode" data-k="mode">${opts({place:'설치형 (summon)',projectile:'투사체 (vfx)'},L.mode)}</select></div></div>${st}${dl}`;
+ if(proj)h+=`<div class="two"><div><label class="lb" for="f-pid">VFX 본 ID</label><input type="text" id="f-pid" data-k="pid" value="${esc(L.pid)}"></div><div><label class="lb" for="f-tint">색 (vfx c=)</label><input type="color" id="f-tint" data-k="tint" value="${L.tint}"></div></div>
+  ${rng('arc','포물선 (미리보기)',0,4,.1,L.arc)}${rng('scale','크기 (미리보기)',.1,10,.1,L.scale)}
+  <p class="hint">손에서 대상까지 (단계 길이 − 시작 지연) 틱 동안 날아가도록 속도를 맞춥니다. ModelEngine vfx는 렌더러 본 하나를 보여 주며 애니메이션은 재생하지 않고, MythicMobs 투사체는 직선으로 날아갑니다.</p>`;
+ else h+=`<div class="two"><div><label class="lb" for="f-state">애니메이션 (state)</label><input type="text" id="f-state" data-k="state" list="dlA" value="${esc(L.state)}"></div><div><label class="lb" for="f-loop">반복 모드</label><select id="f-loop" data-k="loop">${opts({ONCE:'ONCE (한 번)',LOOP:'LOOP (반복)',HOLD:'HOLD (끝 유지)'},L.loop)}</select></div></div>
+  <div class="two"><div><label class="lb" for="f-anchor">기준점</label><select id="f-anchor" data-k="anchor">${opts(ANC,L.anchor)}</select></div><div><label class="lb" for="f-tint">틴트 (tint)</label><input type="color" id="f-tint" data-k="tint" value="${L.tint}"></div></div>
+  ${rng('fo','앞 오프셋',-5,12,.1,L.fo)}${rng('so','옆 (오른쪽 +)',-5,5,.1,L.so)}${rng('yo','높이 오프셋',-2,6,.1,L.yo)}${rng('scale','크기 (scale)',.1,10,.1,L.scale)}
+  ${rng('speed','애니 속도',.1,3,.05,L.speed)}${rng('li','블렌드 인',0,20,1,L.li)}${rng('lo','블렌드 아웃',0,20,1,L.lo)}${rng('life','유지 (틱)',1,200,1,L.life)}
+  ${an&&L.loop==='ONCE'?`<p class="hint">애니메이션 길이에 맞추려면 유지 틱을 ${Math.ceil(an.len*20/(+L.speed||1))} 이상으로 두세요.</p>`:''}`;
+ h+=rng('delay','시작 지연 (틱)',0,Math.max(0,P.dur-1),1,Math.min(+L.delay||0,P.dur-1));
+ if(!lib)h+=`<div><label class="lb" for="f-proxy">프록시 모양 (미리보기 전용)</label><select id="f-proxy" data-k="proxy">${opts(PROXY,L.proxy)}</select></div>`;
+ return h}
+function particleEd(L){const fix=SH[L.shape].fix,isD=L.type.startsWith('dust'),isT=L.type==='dust_color_transition';
+ return `<div class="two"><div><label class="lb" for="f-shape">모양</label><select id="f-shape" data-k="shape">${opts(Object.fromEntries(Object.entries(SH).map(([k,v])=>[k,v.n])),L.shape)}</select></div>
+  <div class="${fix?'dis':''}"><label class="lb" for="f-anchor">기준점</label><select id="f-anchor" data-k="anchor"${fix?' disabled':''}>${opts(ANC,L.anchor)}</select></div></div>
+  <p class="hint">${esc(SH[L.shape].h)}</p>
+  <div><label class="lb" for="f-type">파티클</label><select id="f-type" data-k="type">${Object.keys(PT).map(k=>`<option${k===L.type?' selected':''}>${k}</option>`).join('')}</select></div>
+  <div class="two${isD?'':' dis'}"><div><label class="lb" for="f-color">색상${isT?' (시작)':''}</label><input type="color" id="f-color" data-k="color" value="${L.color}"${isD?'':' disabled'}></div>
+  <div class="${isT?'':'dis'}"><label class="lb" for="f-color2">끝 색상</label><input type="color" id="f-color2" data-k="color2" value="${L.color2}"${isT?'':' disabled'}></div></div>
+  ${rng('size','먼지 크기',.2,4,.1,L.size,!isD)}${rng('n','개수/틱',1,80,1,L.n)}${rng('r','반경',0,10,.05,L.r)}${rng('h','높이',0,8,.1,L.h)}${rng('s','속도',-2,3,.05,L.s)}`}
+function renderPhase(){
+ const P=S.phases[selP];if(selL>=P.layers.length)selL=Math.max(0,P.layers.length-1);const L=P.layers[selL];
+ let h=`<div class="box">${rng('dur','길이 (틱)',1,60,1,P.dur)}
+ <div><label class="lb" for="f-sound">시작 사운드</label><select id="f-sound">${SOUNDS.map(s=>`<option value="${s}"${s===P.sound?' selected':''}>${s?esc(s):'없음'}</option>`).join('')}</select></div>
+ <div class="chips">${P.layers.map((l,i)=>`<button class="chip${i===selL?' on':''}" data-l="${i}">${i+1}. ${chipLabel(l)}</button>`).join('')}</div>
+ ${P.layers.length<6?'<div class="chips"><button class="chip" id="addM">+ 모델 레이어</button><button class="chip" id="addP">+ 파티클 레이어</button></div>':''}`;
+ h+=L?`<div id="lyEd" style="display:grid;gap:9px">${L.kind==='model'?modelEd(L,P):particleEd(L)}</div><div class="chips"><button class="chip" id="dupL">레이어 복제</button><button class="chip" id="delL">레이어 삭제</button></div>`
+  :'<p class="hint">이 단계에는 레이어가 없습니다. 비워 두면 쉬는 시간이 됩니다.</p>';
+ $('#phaseEd').innerHTML=h+'</div>';
+ const ed=$('#phaseEd');
+ $('#f-dur').oninput=e=>{P.dur=+e.target.value;$('#o-dur').textContent=P.dur;renderTabs();touch()};
+ $('#f-dur').onchange=()=>renderPhase();
+ $('#f-sound').onchange=e=>{P.sound=e.target.value;touch()};
+ ed.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{selL=+b.dataset.l;renderPhase()});
+ const add=(x)=>{P.layers.push(x);selL=P.layers.length-1;renderPhase();touch()};
+ if($('#addM'))$('#addM').onclick=()=>add(md('vfx_new','play','place','target_feet',{proxy:'sphere',life:20}));
+ if($('#addP'))$('#addP').onclick=()=>add(ly('burst','target_center','crit',12,.8,0,.3));
+ if(!L)return;
+ $('#dupL').onclick=()=>{if(P.layers.length>=6)return;P.layers.splice(selL+1,0,clone(L));selL++;renderPhase();touch()};
+ $('#delL').onclick=()=>{P.layers.splice(selL,1);selL=Math.max(0,selL-1);renderPhase();touch()};
+ $('#lyEd').querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,ev=el.tagName==='SELECT'||el.type==='text'?'change':'input';
+  el.addEventListener(ev,()=>{L[k]=el.type==='range'?+el.value:(k==='mid'?el.value.trim().toLowerCase():el.value.trim?el.value.trim():el.value);
+   if(el.type==='range')$('#o-'+k).textContent=el.value;
+   if(['shape','type','mode','mid','state','loop'].includes(k)){if(k==='shape'&&SH[L.shape].fix)L.anchor='hand';renderPhase()}
+   touch()})})}
+function renderTL(){const T=total();$('#segs').innerHTML=S.phases.map((p,i)=>`<div class="seg${i===selP?' on':''}" style="flex:${p.dur} 1 0;background:${PH[i].c}">${PH[i].n}<small>${p.dur}T</small></div>`).join('')+`<div class="seg tail" style="flex:20 1 0"></div>`}
+const tl=$('#tl');let scrub=false;
+const scrubTo=e=>{const r=tl.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));seek(f*(total()+20))};
+tl.addEventListener('pointerdown',e=>{scrub=true;playing=false;tl.setPointerCapture(e.pointerId);scrubTo(e)});
+tl.addEventListener('pointermove',e=>{if(scrub)scrubTo(e)});
+tl.addEventListener('pointerup',()=>scrub=false);tl.addEventListener('pointercancel',()=>scrub=false);
+
+// ---------- 내보내기 ----------
+let files=[],selF=0,expTimer=0;
+const fc=x=>{const v=Math.round(x*100)/100;return v===0?'':String(v)},f2=x=>String(Math.round(x*1000)/1000);
+let flip=false,NEED=[];
+function buildExport(){const id=sid(),SK='VFX_'+id,UP=id.toUpperCase(),D=S.D,T=total(),Rx=mkR(11),sg=flip?-1:1,H=anc('hand',D),TG=anc('target_center',D);
+ const pp=L=>{if(L.type==='dust')return`p=dust;color=${L.color};size=${f2(L.size)}`;if(L.type==='dust_color_transition')return`p=dust_color_transition;color=${L.color};color2=${L.color2};size=${f2(L.size)}`;return'p='+L.type};
+ const at=(x,z)=>{const f=Math.hypot(x,z);if(f<.005)return'@Forward{f=0;lockpitch=true}';let r=Math.atan2(x,z)*180/Math.PI*sg;r=Math.round(r*10)/10;return`@Forward{f=${f2(f)};${r?`rot=${r};`:''}lockpitch=true}`};
+ const loc=(x,y,z)=>`@SelfLocation{fo=${f2(z)};so=${f2(-x*sg)};y=${f2(y)}}`;
+ const hx=c=>(c||'#ffffff').slice(1).toUpperCase();
+ const need=new Set(),carriers=[],body=[];
+ S.phases.forEach((P,pi)=>{const ln=['',`# ${PH[pi].n} 단계 · ${P.dur}틱`,`${SK}_${PH[pi].k}:`,'  Hidden: true','  Skills:'];
+  if(P.sound)ln.push(`  - sound{s=${P.sound};v=1;p=1} @self`);
+  if(pi===3)ln.push(`  - damage{a=${S.dmg}} @target`);
+  for(let i=0;i<P.dur;i++){if(i>0)ln.push('  - delay 1');
+   P.layers.forEach((L,li)=>{
+    if(L.kind==='model'){if(Math.min(+L.delay||0,P.dur-1)!==i)return;const mid=(L.mid||'model').toLowerCase();need.add(mid);
+     if(L.mode==='projectile'){const dist=Math.hypot(TG[0]-H[0],TG[1]-H[1],TG[2]-H[2]),tk=Math.max(1,P.dur-i);
+      ln.push(`  - projectile{v=${f2(dist/(tk/20))};i=1;hR=0.4;vR=0.4;md=${f2(dist+1.5)};hnp=true;sfo=${f2(H[2])};syo=${f2(H[1])};oS=[ - vfx{mid=${mid};pid=${L.pid||'vfx'};c=${hx(L.tint)}} ]} @target`)}
+     else{const name=`VFX_${UP}_${PH[pi].k.toUpperCase()}_${li+1}`,A=anc(L.anchor,D);carriers.push({name,mid,L});
+      ln.push(`  - summon{type=${name};amount=1;pitch=0} ${loc(A[0]-(+L.so||0),A[1]+(+L.yo||0),A[2]+(+L.fo||0))}`)}
+     return}
+    const o=[];emit(L,i,P.dur,D,Rx,o);const p=pp(L);
+    for(const c of o)ln.push(c.c?`  - effect:particles{${p};a=${c.n};hs=${f2(Math.max(c.d[0],c.d[2]))};vs=${f2(c.d[1])};s=${f2(Math.abs(c.s))};y=${f2(c.p[1])}} ${at(c.p[0],c.p[2])}`:`  - effect:particles{${p};a=1;hs=0;vs=0;s=0;y=${f2(c.p[1])}} ${at(c.p[0],c.p[2])}`)})}
+  body.push(...ln)});
+ NEED=[...need];
+ const head=[`# ${S.name} · 총 ${T}틱 (${(T/20).toFixed(2)}초) · VFX 스킬 실험실에서 생성`,`# 필요: MythicMobs 5 + ModelEngine 4`,`# 필요한 모델: ${NEED.join(', ')||'없음'}`,`# 테스트: /mm test cast ${SK}`,`${SK}:`,'  Cooldown: 0','  Skills:'];
+ S.phases.forEach((P,pi)=>{head.push(`  - skill{s=${SK}_${PH[pi].k}} @self`);if(pi<3)head.push(`  - delay ${P.dur}`)});
+ const mob=carriers.map(({name,mid,L})=>{const r=[`${name}:`,'  Type: ARMOR_STAND','  Options:','    Invisible: true','    Invincible: true','    Silent: true','    HasGravity: false','    Marker: true','    Collidable: false','    Despawn: true','    PreventOtherDrops: true','  Skills:',`  - model{mid=${mid};usm=true} @self ~onSpawn`];
+  if(L.state)r.push(`  - state{mid=${mid};s=${L.state};sp=${f2(+L.speed||1)};li=${+L.li||0};lo=${+L.lo||0};l=${L.loop||'ONCE'}} @self ~onSpawn`);
+  if(+L.scale!==1)r.push(`  - scale{mid=${mid};s=${f2(+L.scale)}} @self ~onSpawn`);
+  if(hx(L.tint)!=='FFFFFF')r.push(`  - tint{mid=${mid};c=${hx(L.tint)}} @self ~onSpawn`);
+  r.push(`  - remove{delay=${Math.max(1,+L.life||1)}} @self ~onSpawn`);return r.join('\n')}).join('\n\n');
+ files=[{path:`Skills/vfx_${id}.yml`,text:head.concat(body).join('\n')}];
+ if(carriers.length)files.push({path:`Mobs/vfx_${id}_models.yml`,text:`# ${S.name}의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)\n`+mob});
+ files.push({path:'Mobs/vfx_dummy.yml',text:`VFX_Dummy:\n  Type: HUSK\n  Display: '&e실험용 허수아비'\n  Health: 1000\n  Damage: 0\n  Options:\n    NoAI: true\n    Silent: true\n    MovementSpeed: 0\n    KnockbackResistance: 1\n    PreventOtherDrops: true\n    Persistent: true`});
+ if(selF>=files.length)selF=0;
+ $('#u2').textContent=`/mm test cast ${SK}`;$('#needM').textContent=NEED.map(m=>m+'.bbmodel').join(', ')||'없음';renderFiles();renderLib()}
+$('#cFlip').onchange=e=>{flip=e.target.checked;buildExport()};
+// ---------- 모델 라이브러리 UI ----------
+function renderLib(){const ids=Object.keys(MODELS);
+ $('#mods').innerHTML=ids.map(k=>`<div class="mod">${esc(k)} <small>애니 ${Object.keys(MODELS[k].anims).length}개${MODELS[k].mem?' · 새로고침 시 사라짐':''}</small><button data-rm="${esc(k)}">빼기</button></div>`).join('');
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;delete MODELS[k];try{localStorage.removeItem('vfxlab-model:'+k)}catch(e){}renderLib();renderPhase();if(!playing)seek(tick)});
+ const miss=NEED.filter(m=>!MODELS[m]);
+ $('#libNote').innerHTML=miss.length?`이 스킬이 쓰는 모델 중 <b class="warn">${miss.map(esc).join(', ')}</b> 은(는) 아직 없어서 프록시 모양으로 보입니다. 같은 이름의 .bbmodel을 불러오면 실제 모델과 애니메이션으로 바뀝니다.`:(NEED.length?'<span class="ok">이 스킬이 쓰는 모델을 모두 불러왔습니다.</span>':'이 스킬에는 모델 레이어가 없습니다.')}
+function loadModelText(name,txt,persist){const id=name.replace(/\.(bbmodel|json)$/i,'').toLowerCase();
+ try{MODELS[id]=parseBB(JSON.parse(txt),id)}catch(e){$('#libNote').textContent=name+' 을(를) 읽지 못했습니다. Blockbench .bbmodel 파일인지 확인하세요.';return}
+ if(persist){try{localStorage.setItem('vfxlab-model:'+id,txt)}catch(e){MODELS[id].mem=true}}}
+function addFiles(list){let n=list.length;if(!n)return;for(const f of list){const r=new FileReader();r.onload=()=>{loadModelText(f.name,r.result,true);if(--n===0){renderLib();renderPhase();if(!playing)seek(tick);else reset()}};r.readAsText(f)}}
+$('#fIn').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+for(const el of[$('#drop'),fig]){el.addEventListener('dragover',e=>{e.preventDefault();$('#drop').classList.add('over')});el.addEventListener('dragleave',()=>$('#drop').classList.remove('over'));
+ el.addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('over');addFiles([...e.dataTransfer.files].filter(f=>/\.(bbmodel|json)$/i.test(f.name)))})}
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vfxlab-model:'))loadModelText(k.slice(13)+'.bbmodel',localStorage.getItem(k),false)}}catch(e){}
+
+function renderFiles(){$('#files').innerHTML=files.map((f,i)=>`<button class="file${i===selF?' on':''}" data-f="${i}"><span>${esc(f.path)}</span><span>${f.text.split('\n').length}줄</span></button>`).join('');
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{selF=+b.dataset.f;renderFiles()});
+ $('#fPath').textContent=files[selF].path;$('#code').textContent=files[selF].text}
+const copy=(txt,btn)=>{const o=btn.textContent;navigator.clipboard.writeText(txt).then(()=>{btn.textContent='복사됨'},()=>{btn.textContent='복사 실패: 직접 선택'}).finally(()=>setTimeout(()=>btn.textContent=o,1400))};
+$('#bCopy').onclick=e=>copy(files[selF].text,e.target);
+$('#bCopyAll').onclick=e=>copy(files.map(f=>`# ===== ${f.path} =====\n${f.text}`).join('\n\n'),e.target);
+
+function changed(full){save();renderTL();if(full){fillGlobal();renderTabs();renderPhase()}clearTimeout(expTimer);expTimer=setTimeout(buildExport,250);if(!playing)seek(tick)}
+
+buildGround(S.D);setView('q');fillGlobal();renderTabs();renderPhase();renderTL();buildExport();syncBtns();
+if(!playing)seek(pStart(2)+6);
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>

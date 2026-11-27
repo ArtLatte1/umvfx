@@ -1,0 +1,53 @@
+# 번개 일격의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)
+VFX_THUNDER_CAST_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_magic_circle;usm=true} @self ~onSpawn
+  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0;l=LOOP} @self ~onSpawn
+  - scale{mid=vfx_magic_circle;s=1.4} @self ~onSpawn
+  - tint{mid=vfx_magic_circle;c=BFE8FF} @self ~onSpawn
+  - remove{delay=26} @self ~onSpawn
+
+VFX_THUNDER_CHARGE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_charge_orb;usm=true} @self ~onSpawn
+  - state{mid=vfx_charge_orb;s=charge;sp=1;li=0;lo=0;l=HOLD} @self ~onSpawn
+  - scale{mid=vfx_charge_orb;s=0.4} @self ~onSpawn
+  - tint{mid=vfx_charge_orb;c=E8F8FF} @self ~onSpawn
+  - remove{delay=18} @self ~onSpawn
+
+VFX_THUNDER_HIT_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_lightning_pillar;usm=true} @self ~onSpawn
+  - state{mid=vfx_lightning_pillar;s=strike;sp=1;li=0;lo=0;l=ONCE} @self ~onSpawn
+  - tint{mid=vfx_lightning_pillar;c=DFF4FF} @self ~onSpawn
+  - remove{delay=16} @self ~onSpawn

@@ -1,0 +1,12 @@
+VFX_Dummy:
+  Type: HUSK
+  Display: '&e실험용 허수아비'
+  Health: 1000
+  Damage: 0
+  Options:
+    NoAI: true
+    Silent: true
+    MovementSpeed: 0
+    KnockbackResistance: 1
+    PreventOtherDrops: true
+    Persistent: true
