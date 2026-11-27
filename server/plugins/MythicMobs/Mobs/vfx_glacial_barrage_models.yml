@@ -1,0 +1,69 @@
+# 빙결 포격의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)
+VFX_GLACIAL_BARRAGE_CAST_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_magic_circle;s=1.5} @self ~onSpawn
+  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0} @self ~onSpawn
+  - tint{mid=vfx_magic_circle;c=A7E8FF} @self ~onSpawn
+  - remove{delay=24} @self ~onSpawn
+
+VFX_GLACIAL_BARRAGE_CHARGE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_charge_orb;s=0.45} @self ~onSpawn
+  - state{mid=vfx_charge_orb;s=charge;sp=1;li=0;lo=0} @self ~onSpawn
+  - tint{mid=vfx_charge_orb;c=E6FBFF} @self ~onSpawn
+  - remove{delay=14} @self ~onSpawn
+
+VFX_GLACIAL_BARRAGE_FIRE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_ice_spike;s=0.55} @self ~onSpawn
+  - state{mid=vfx_ice_spike;s=rise;sp=1;li=0;lo=0} @self ~onSpawn
+  - tint{mid=vfx_ice_spike;c=A8EAFF} @self ~onSpawn
+  - teleport{repeat=12;repeatInterval=1} @Forward{f=0.784;lockpitch=true} ~onSpawn
+  - remove{delay=13} @self ~onSpawn
+
+VFX_GLACIAL_BARRAGE_HIT_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_frost_wave;s=3} @self ~onSpawn
+  - state{mid=vfx_frost_wave;s=expand;sp=1;li=0;lo=0} @self ~onSpawn
+  - tint{mid=vfx_frost_wave;c=9FDCFF} @self ~onSpawn
+  - remove{delay=16} @self ~onSpawn

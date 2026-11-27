@@ -1,0 +1,68 @@
+# 비전 창의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)
+VFX_ARCANE_LANCE_CAST_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_magic_circle;s=1.3} @self ~onSpawn
+  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0} @self ~onSpawn
+  - tint{mid=vfx_magic_circle;c=74E8FF} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+VFX_ARCANE_LANCE_CHARGE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_charge_orb;s=0.55} @self ~onSpawn
+  - state{mid=vfx_charge_orb;s=charge;sp=1;li=0;lo=0} @self ~onSpawn
+  - tint{mid=vfx_charge_orb;c=B8F6FF} @self ~onSpawn
+  - remove{delay=16} @self ~onSpawn
+
+VFX_ARCANE_LANCE_FIRE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_void_orb;s=0.42} @self ~onSpawn
+  - tint{mid=vfx_void_orb;c=69DCFF} @self ~onSpawn
+  - teleport{repeat=10;repeatInterval=1} @Forward{f=1.141;lockpitch=true} ~onSpawn
+  - remove{delay=11} @self ~onSpawn
+
+VFX_ARCANE_LANCE_HIT_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_lightning_pillar;s=0.8} @self ~onSpawn
+  - state{mid=vfx_lightning_pillar;s=strike;sp=1;li=0;lo=0} @self ~onSpawn
+  - tint{mid=vfx_lightning_pillar;c=B5F4FF} @self ~onSpawn
+  - remove{delay=14} @self ~onSpawn

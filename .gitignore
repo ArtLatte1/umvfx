@@ -30,5 +30,6 @@ server/plugins/ModelEngine/*
 !server/plugins/ModelEngine/blueprints/
 server/plugins/BetterModel/*
 !server/plugins/BetterModel/models/
+!server/plugins/BetterModel/config.yml
 server/_unused/
 server/boot-*.txt
