@@ -7,7 +7,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `web/index.html` | VFX 스킬 실험실 (브라우저에서 바로 열기). 3D 무대, 시전→차징→발사→피격 타임라인, 모델·파티클 레이어 편집, `.bbmodel` 미리보기, MythicMobs/ModelEngine YAML 내보내기 |
-| `server/` | Paper 1.21.4 테스트 서버 설정과 프리셋 스킬 5개 (화염구, 번개 일격, 영혼 검기, 서리 충격파, 공허 구체), 허수아비 몹, 임시 모델 11개 (`plugins/BetterModel/models`) |
+| `server/` | Paper 1.21.4 테스트 서버 설정과 프리셋 스킬 8개 (화염구, 번개 일격, 영혼 검기, 서리 충격파, 공허 구체, 비전 창, 화염 폭발, 빙결 포격), 허수아비 몹, 임시 모델 11개 (`plugins/BetterModel/models`) |
 | `tools/` | 프리셋 스킬 재생성(`export_presets.js`), 임시 모델 생성(`make_placeholder_models.py`) |
 
 ## 테스트 서버 사용법 (BetterModel)
@@ -21,7 +21,7 @@ jar 파일은 저장소에 포함하지 않습니다. 직접 받아서 넣으세
 4. `copy_resourcepack.bat` 실행 → 마인크래프트 설정 > 리소스팩에서 **VFX_Models** 켜기
 5. 1.21.4로 `localhost` 접속 후
    - `/mm mobs spawn VFX_Dummy` (허수아비, 약 8칸 떨어져서 바라보기)
-   - `/mm test cast VFX_fireball` · `VFX_thunder` · `VFX_soul_slash` · `VFX_frost_wave` · `VFX_void_orb`
+   - `/mm test cast VFX_fireball` · `VFX_thunder` · `VFX_soul_slash` · `VFX_frost_wave` · `VFX_void_orb` · `VFX_arcane_lance` · `VFX_ember_nova` · `VFX_glacial_barrage`
 
 ModelEngine 4를 쓸 때는 웹 앱 내보내기에서 엔진을 ModelEngine으로 바꾸고, 모델을 `plugins/ModelEngine/blueprints/`에 넣은 뒤 `meg reload` 하세요.
 

@@ -1,0 +1,12 @@
+# Telegraph, then freeze and damage the current target.
+VFX_glacial_barrage:
+  Cooldown: 5
+  Skills:
+  - sound{s=block.amethyst_block.chime;v=1;p=1.4} @self
+  - effect:particles{p=snowflake;a=18;hs=1;vs=0.6;s=0.06;y=0.3} @target
+  - delay 14
+  - sound{s=block.glass.break;v=1;p=0.7} @target
+  - effect:particles{p=snowflake;a=24;hs=1;vs=0.8;s=0.08;y=1} @target
+  - effect:particles{p=cloud;a=10;hs=0.6;vs=0.6;s=0.04;y=0.8} @target
+  - damage{a=7} @target
+  - potion{t=SLOW;d=60;l=1} @target

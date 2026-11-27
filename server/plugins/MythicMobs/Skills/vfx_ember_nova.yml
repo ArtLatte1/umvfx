@@ -1,0 +1,12 @@
+# Five-block player AoE. Attach with: skill{s=VFX_ember_nova} @self
+VFX_ember_nova:
+  Cooldown: 4
+  Skills:
+  - sound{s=entity.blaze.ambient;v=1;p=0.8} @self
+  - effect:particles{p=flame;a=18;hs=1.2;vs=0.3;s=0.08;y=0.2} @self
+  - delay 16
+  - sound{s=entity.generic.explode;v=0.8;p=1.1} @self
+  - effect:particles{p=flame;a=40;hs=3;vs=0.7;s=0.18;y=0.4} @self
+  - effect:particles{p=explosion;a=2;hs=1;vs=0.5;s=0;y=0.2} @self
+  - damage{a=8} @EntitiesInRadius{r=5;target=players}
+  - ignite{ticks=60} @EntitiesInRadius{r=5;target=players}

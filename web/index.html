@@ -226,6 +226,12 @@ const PRESETS=[
   ph(20,'block.portal.ambient',[md('vfx_charge_orb','charge','place','hand',{proxy:'sphere',scale:.8,tint:'#7a2bd8',loop:'HOLD',life:20}),ly('converge','hand','portal',8,2.5,0,1)]),
   ph(14,'entity.ender_dragon.shoot',[md('vfx_void_orb','','projectile','hand',{proxy:'sphere',scale:.6,tint:'#b23fd0',pid:'orb',arc:1.5}),ly('projectile','hand','dragon_breath',8,.35,1.5,0)]),
   ph(20,'entity.generic.explode',[md('vfx_void_burst','burst','place','target_center',{proxy:'sphere',scale:2,tint:'#b23fd0',life:20}),ly('shockwave','target_feet','dragon_breath',24,3,0,1)])]}
+,
+
+ {name:'비전 창',id:'arcane_lance',D:12,dmg:12,cooldown:3,phases:[ph(8,'entity.evoker.cast_spell',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.3,tint:'#74e8ff',loop:'LOOP',life:20}),ly('ring','self_feet','soul_fire_flame',14,1.1,0,.4)]),ph(16,'block.beacon.activate',[md('vfx_charge_orb','charge','place','hand',{proxy:'sphere',scale:.55,tint:'#b8f6ff',loop:'HOLD',life:16}),ly('converge','hand','end_rod',7,1.8,0,1)]),ph(10,'entity.evoker.cast_spell',[md('vfx_void_orb','','projectile','hand',{proxy:'spear',scale:.42,tint:'#69dcff',pid:'lance',arc:.15}),ly('projectile','hand','soul_fire_flame',8,.3,.15,0)]),ph(14,'entity.lightning_bolt.impact',[md('vfx_lightning_pillar','strike','place','target_feet',{proxy:'pillar',scale:.8,tint:'#b5f4ff',life:14}),ly('burst','target_center','end_rod',18,1,0,.5)])]},
+ {name:'화염 폭발',id:'ember_nova',D:5,dmg:8,cooldown:4,targeter:'@EntitiesInRadius{r=5;target=players}',phases:[ph(8,'entity.blaze.ambient',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.4,tint:'#ff7840',loop:'LOOP',life:22}),ly('ring','self_feet','flame',16,1.5,0,.7)]),ph(12,'item.firecharge.use',[md('vfx_charge_orb','charge','place','self_center',{proxy:'sphere',scale:.65,tint:'#ffc15c',loop:'HOLD',life:12}),ly('converge','self_center','flame',8,2,0,1)]),ph(8,'entity.blaze.shoot',[ly('orb','self_center','flame',18,1.4,1.2,.6),ly('helix','self_feet','smoke',8,1,1.4,.3)]),ph(14,'entity.generic.explode',[md('vfx_explosion','burst','place','self_feet',{proxy:'wave',scale:3.5,tint:'#ff642e',life:14}),ly('shockwave','self_feet','flame',28,5,0,1),ly('burst','self_center','explosion',3,1.2,0,.2)])]},
+ {name:'빙결 포격',id:'glacial_barrage',D:10,dmg:7,cooldown:5,phases:[ph(10,'block.amethyst_block.chime',[md('vfx_magic_circle','spin','place','self_feet',{proxy:'ring',scale:1.5,tint:'#a7e8ff',loop:'LOOP',life:24}),ly('aura','self_center','snowflake',8,1.2,1.8,.05)]),ph(14,'entity.player.hurt_freeze',[md('vfx_charge_orb','charge','place','hand',{proxy:'sphere',scale:.45,tint:'#e6fbff',loop:'HOLD',life:14}),ly('converge','hand','snowflake',8,1.6,0,1)]),ph(12,'entity.snowball.throw',[md('vfx_ice_spike','rise','projectile','hand',{proxy:'spear',scale:.55,tint:'#a8eaff',pid:'ice',arc:.5}),ly('projectile','hand','snowflake',10,.35,.5,0)]),ph(16,'block.glass.break',[md('vfx_frost_wave','expand','place','target_feet',{proxy:'wave',scale:3,tint:'#9fdcff',life:16}),ly('shockwave','target_feet','snowflake',26,3.5,0,.65),ly('burst','target_center','cloud',12,.8,0,.1)])]}
+
 ];
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S,presetIdx=0;
@@ -567,7 +573,7 @@ function buildExport(){const id=sid(),SK='VFX_'+id,UP=id.toUpperCase(),D=S.D,T=t
  const need=new Set(),carriers=[],body=[];
  S.phases.forEach((P,pi)=>{const ln=['',`# ${PH[pi].n} 단계 · ${P.dur}틱`,`${SK}_${PH[pi].k}:`,'  Hidden: true','  Skills:'];
   if(P.sound)ln.push(`  - sound{s=${P.sound};v=1;p=1} @self`);
-  if(pi===3)ln.push(`  - damage{a=${S.dmg}} @target`);
+  if(pi===3)ln.push(`  - damage{a=${S.dmg}} ${S.targeter||'@target'}`);
   for(let i=0;i<P.dur;i++){if(i>0)ln.push('  - delay 1');
    P.layers.forEach((L,li)=>{
     if(L.kind==='model'){if(Math.min(+L.delay||0,P.dur-1)!==i)return;const mid=(L.mid||'model').toLowerCase();need.add(mid);
@@ -582,7 +588,7 @@ function buildExport(){const id=sid(),SK='VFX_'+id,UP=id.toUpperCase(),D=S.D,T=t
     for(const c of o)ln.push(c.c?`  - effect:particles{${p};a=${c.n};hs=${f2(Math.max(c.d[0],c.d[2]))};vs=${f2(c.d[1])};s=${f2(Math.abs(c.s))};y=${f2(c.p[1])}} ${at(c.p[0],c.p[2])}`:`  - effect:particles{${p};a=1;hs=0;vs=0;s=0;y=${f2(c.p[1])}} ${at(c.p[0],c.p[2])}`)})}
   body.push(...ln)});
  NEED=[...need];
- const head=[`# ${S.name} · 총 ${T}틱 (${(T/20).toFixed(2)}초) · VFX 스킬 실험실에서 생성`,`# 필요: MythicMobs 5 + ${ENGTXT[ENG][0]}`,`# 필요한 모델: ${NEED.join(', ')||'없음'}`,`# 테스트: /mm test cast ${SK}`,`${SK}:`,'  Cooldown: 0','  Skills:'];
+ const head=[`# ${S.name} · 총 ${T}틱 (${(T/20).toFixed(2)}초) · VFX 스킬 실험실에서 생성`,`# 필요: MythicMobs 5 + ${ENGTXT[ENG][0]}`,`# 필요한 모델: ${NEED.join(', ')||'없음'}`,`# 테스트: /mm test cast ${SK}`,`${SK}:`,`  Cooldown: ${S.cooldown??0}`,'  Skills:'];
  S.phases.forEach((P,pi)=>{head.push(`  - skill{s=${SK}_${PH[pi].k}} @self`);if(pi<3)head.push(`  - delay ${P.dur}`)});
  const mob=carriers.map(({name,mid,L,proj})=>{const r=[`${name}:`,'  Type: ARMOR_STAND','  Options:','    Invisible: true','    Invincible: true','    Silent: true','    HasGravity: false','    Marker: true','    Collidable: false','    Despawn: true','    PreventOtherDrops: true','  Skills:',`  - model{mid=${mid};usm=true} @self ~onSpawn`];
   if(ENG==='bm'){r[r.length-1]=`  - model{mid=${mid};s=${f2(+L.scale||1)}} @self ~onSpawn`;

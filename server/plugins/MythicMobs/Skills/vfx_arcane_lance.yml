@@ -1,0 +1,11 @@
+# Single-target arcane projectile. Attach with: skill{s=VFX_arcane_lance} @target
+VFX_arcane_lance:
+  Cooldown: 3
+  Skills:
+  - sound{s=entity.evoker.cast_spell;v=1;p=1.2} @self
+  - effect:particles{p=end_rod;a=18;hs=0.35;vs=0.35;s=0.08;y=1.2} @self
+  - delay 12
+  - effect:particles{p=soul_fire_flame;a=12;hs=0.3;vs=0.3;s=0.05;y=1} @target
+  - delay 2
+  - damage{a=12} @target
+  - effect:particles{p=crit;a=14;hs=0.6;vs=0.6;s=0.15;y=1} @target

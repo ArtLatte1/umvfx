@@ -1,0 +1,15 @@
+VFX_SkillWarden:
+  Type: HUSK
+  Display: '&5비전 수호자'
+  Health: 180
+  Damage: 6
+  Options:
+    FollowRange: 24
+    MovementSpeed: 0.24
+    KnockbackResistance: 0.8
+    PreventOtherDrops: true
+    Persistent: true
+  Skills:
+  - skill{s=VFX_arcane_lance} @target ~onTimer:80
+  - skill{s=VFX_ember_nova} @self ~onTimer:120
+  - skill{s=VFX_glacial_barrage} @target ~onTimer:100
