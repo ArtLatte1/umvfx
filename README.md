@@ -7,7 +7,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `web/index.html` | VFX 스킬 실험실 (브라우저에서 바로 열기). 3D 무대, 시전→차징→발사→피격 타임라인, 모델·파티클 레이어 편집, `.bbmodel` 미리보기, MythicMobs/ModelEngine YAML 내보내기 |
-| `server/` | Paper 1.21.4 테스트 서버 설정과 프리셋 스킬 8개 (화염구, 번개 일격, 영혼 검기, 서리 충격파, 공허 구체, 비전 창, 화염 폭발, 빙결 포격), 허수아비 몹, 임시 모델 11개 (`plugins/BetterModel/models`) |
+| `server/` | Paper 1.21.4 테스트 서버 설정과 프리셋 스킬 8개 (화염구, 번개 일격, 영혼 검기, 서리 충격파, 공허 구체, 비전 창, 화염 폭발, 빙결 포격), 허수아비 몹, 전용 스킬 모델 3개와 임시 모델 11개 (`plugins/BetterModel/models`) |
 | `tools/` | 프리셋 스킬 재생성(`export_presets.js`), 임시 모델 생성(`make_placeholder_models.py`) |
 
 ## 테스트 서버 사용법 (BetterModel)
@@ -23,7 +23,7 @@ jar 파일은 저장소에 포함하지 않습니다. 직접 받아서 넣으세
    - `/mm mobs spawn VFX_Dummy` (허수아비, 약 8칸 떨어져서 바라보기)
    - `/mm test cast VFX_fireball` · `VFX_thunder` · `VFX_soul_slash` · `VFX_frost_wave` · `VFX_void_orb` · `VFX_arcane_lance` · `VFX_ember_nova` · `VFX_glacial_barrage`
 
-BetterModel 설정(server/plugins/BetterModel/config.yml)은 저장소의 파일을 그대로 쓰세요. ollow-mob-invisibility: false가 아니면 투명한 운반용 몹에 붙은 모델까지 안 보이고, 2.2.0은 indicator.progress_bar: true일 때 게임 안에서 /bettermodel reload하면 오류가 납니다.
+BetterModel 설정(server/plugins/BetterModel/config.yml)은 저장소의 파일을 그대로 쓰세요. follow-mob-invisibility: false가 아니면 투명한 운반용 몹에 붙은 모델까지 안 보이고, 2.2.0은 indicator.progress_bar: true일 때 게임 안에서 /bettermodel reload하면 오류가 납니다.
 
 ModelEngine 4를 쓸 때는 웹 앱 내보내기에서 엔진을 ModelEngine으로 바꾸고, 모델을 `plugins/ModelEngine/blueprints/`에 넣은 뒤 `meg reload` 하세요.
 
@@ -34,4 +34,4 @@ node tools/export_presets.js          # 웹 앱 프리셋 → server/plugins/Myt
 python3 tools/make_placeholder_models.py   # 임시 모델 → server/plugins/BetterModel/models
 ```
 
-`blueprints`의 모델은 확인용 임시 모델입니다. 같은 이름의 진짜 모델로 바꾸면 스킬 파일은 그대로 적용됩니다.
+비전 창, 화염 폭발, 빙결 포격은 `server/plugins/BetterModel/models/`의 전용 `.bbmodel`을 사용합니다. Blockbench에서 텍스처와 애니메이션을 편집한 뒤 `node tools/export_presets.js`를 실행하면 웹 미리보기에도 반영됩니다. 실행 중인 테스트 서버에는 새 모델 파일과 해당 `Skills`·`Mobs` YAML을 함께 복사한 뒤 BetterModel과 MythicMobs를 다시 로드하고 클라이언트 리소스팩을 갱신하세요.

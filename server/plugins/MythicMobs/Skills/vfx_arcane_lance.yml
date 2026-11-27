@@ -1,6 +1,6 @@
 # 비전 창 · 총 48틱 (2.40초) · VFX 스킬 실험실에서 생성
 # 필요: MythicMobs 5 + BetterModel
-# 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_void_orb, vfx_lightning_pillar
+# 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_arcane_lance, vfx_lightning_pillar
 # 테스트: /mm test cast VFX_arcane_lance
 VFX_arcane_lance:
   Cooldown: 3

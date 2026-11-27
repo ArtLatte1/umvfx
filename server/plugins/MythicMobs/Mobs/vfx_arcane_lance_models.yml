@@ -45,8 +45,8 @@ VFX_ARCANE_LANCE_FIRE_1:
     Despawn: true
     PreventOtherDrops: true
   Skills:
-  - model{mid=vfx_void_orb;s=0.42} @self ~onSpawn
-  - tint{mid=vfx_void_orb;c=69DCFF} @self ~onSpawn
+  - model{mid=vfx_arcane_lance;s=1} @self ~onSpawn
+  - state{mid=vfx_arcane_lance;s=flight;sp=1;li=0;lo=0} @self ~onSpawn
   - teleport{repeat=10;repeatInterval=1} @Forward{f=1.141;lockpitch=true} ~onSpawn
   - remove{delay=11} @self ~onSpawn
 

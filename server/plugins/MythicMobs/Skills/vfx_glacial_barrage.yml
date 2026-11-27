@@ -1,6 +1,6 @@
 # 빙결 포격 · 총 52틱 (2.60초) · VFX 스킬 실험실에서 생성
 # 필요: MythicMobs 5 + BetterModel
-# 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_ice_spike, vfx_frost_wave
+# 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_glacial_barrage, vfx_frost_wave
 # 테스트: /mm test cast VFX_glacial_barrage
 VFX_glacial_barrage:
   Cooldown: 5

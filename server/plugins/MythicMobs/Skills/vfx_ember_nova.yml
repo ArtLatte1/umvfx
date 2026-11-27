@@ -1,6 +1,6 @@
 # 화염 폭발 · 총 42틱 (2.10초) · VFX 스킬 실험실에서 생성
 # 필요: MythicMobs 5 + BetterModel
-# 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_explosion
+# 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_ember_nova
 # 테스트: /mm test cast VFX_ember_nova
 VFX_ember_nova:
   Cooldown: 4

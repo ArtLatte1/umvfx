@@ -45,9 +45,8 @@ VFX_GLACIAL_BARRAGE_FIRE_1:
     Despawn: true
     PreventOtherDrops: true
   Skills:
-  - model{mid=vfx_ice_spike;s=0.55} @self ~onSpawn
-  - state{mid=vfx_ice_spike;s=rise;sp=1;li=0;lo=0} @self ~onSpawn
-  - tint{mid=vfx_ice_spike;c=A8EAFF} @self ~onSpawn
+  - model{mid=vfx_glacial_barrage;s=1} @self ~onSpawn
+  - state{mid=vfx_glacial_barrage;s=volley;sp=1;li=0;lo=0} @self ~onSpawn
   - teleport{repeat=12;repeatInterval=1} @Forward{f=0.784;lockpitch=true} ~onSpawn
   - remove{delay=13} @self ~onSpawn
 

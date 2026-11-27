@@ -45,7 +45,6 @@ VFX_EMBER_NOVA_HIT_1:
     Despawn: true
     PreventOtherDrops: true
   Skills:
-  - model{mid=vfx_explosion;s=3.5} @self ~onSpawn
-  - state{mid=vfx_explosion;s=burst;sp=1;li=0;lo=0} @self ~onSpawn
-  - tint{mid=vfx_explosion;c=FF642E} @self ~onSpawn
+  - model{mid=vfx_ember_nova;s=2} @self ~onSpawn
+  - state{mid=vfx_ember_nova;s=burst;sp=1;li=0;lo=0} @self ~onSpawn
   - remove{delay=14} @self ~onSpawn
