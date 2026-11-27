@@ -11,9 +11,8 @@ VFX_VOID_ORB_CAST_1:
     Despawn: true
     PreventOtherDrops: true
   Skills:
-  - model{mid=vfx_magic_circle;usm=true} @self ~onSpawn
-  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0;l=LOOP} @self ~onSpawn
-  - scale{mid=vfx_magic_circle;s=1.8} @self ~onSpawn
+  - model{mid=vfx_magic_circle;s=1.8} @self ~onSpawn
+  - state{mid=vfx_magic_circle;s=spin;sp=1;li=0;lo=0} @self ~onSpawn
   - tint{mid=vfx_magic_circle;c=B05CFF} @self ~onSpawn
   - remove{delay=32} @self ~onSpawn
 
@@ -29,11 +28,27 @@ VFX_VOID_ORB_CHARGE_1:
     Despawn: true
     PreventOtherDrops: true
   Skills:
-  - model{mid=vfx_charge_orb;usm=true} @self ~onSpawn
-  - state{mid=vfx_charge_orb;s=charge;sp=1;li=0;lo=0;l=HOLD} @self ~onSpawn
-  - scale{mid=vfx_charge_orb;s=0.8} @self ~onSpawn
+  - model{mid=vfx_charge_orb;s=0.8} @self ~onSpawn
+  - state{mid=vfx_charge_orb;s=charge;sp=1;li=0;lo=0} @self ~onSpawn
   - tint{mid=vfx_charge_orb;c=7A2BD8} @self ~onSpawn
   - remove{delay=20} @self ~onSpawn
+
+VFX_VOID_ORB_FIRE_1:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_void_orb;s=0.6} @self ~onSpawn
+  - tint{mid=vfx_void_orb;c=B23FD0} @self ~onSpawn
+  - teleport{repeat=14;repeatInterval=1} @Forward{f=0.601;lockpitch=true} ~onSpawn
+  - remove{delay=15} @self ~onSpawn
 
 VFX_VOID_ORB_HIT_1:
   Type: ARMOR_STAND
@@ -47,8 +62,7 @@ VFX_VOID_ORB_HIT_1:
     Despawn: true
     PreventOtherDrops: true
   Skills:
-  - model{mid=vfx_void_burst;usm=true} @self ~onSpawn
-  - state{mid=vfx_void_burst;s=burst;sp=1;li=0;lo=0;l=ONCE} @self ~onSpawn
-  - scale{mid=vfx_void_burst;s=2} @self ~onSpawn
+  - model{mid=vfx_void_burst;s=2} @self ~onSpawn
+  - state{mid=vfx_void_burst;s=burst;sp=1;li=0;lo=0} @self ~onSpawn
   - tint{mid=vfx_void_burst;c=B23FD0} @self ~onSpawn
   - remove{delay=20} @self ~onSpawn

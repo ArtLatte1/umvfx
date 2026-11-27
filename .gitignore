@@ -18,6 +18,7 @@ server/config/
 server/plugins/*/
 !server/plugins/MythicMobs/
 !server/plugins/ModelEngine/
+!server/plugins/BetterModel/
 server/plugins/MythicMobs/*
 !server/plugins/MythicMobs/Skills/
 !server/plugins/MythicMobs/Mobs/
@@ -27,3 +28,7 @@ server/plugins/MythicMobs/Mobs/*
 !server/plugins/MythicMobs/Mobs/vfx_*.yml
 server/plugins/ModelEngine/*
 !server/plugins/ModelEngine/blueprints/
+server/plugins/BetterModel/*
+!server/plugins/BetterModel/models/
+server/_unused/
+server/boot-*.txt

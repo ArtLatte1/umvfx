@@ -1,5 +1,5 @@
 # 영혼 검기 · 총 44틱 (2.20초) · VFX 스킬 실험실에서 생성
-# 필요: MythicMobs 5 + ModelEngine 4
+# 필요: MythicMobs 5 + BetterModel
 # 필요한 모델: vfx_magic_circle, vfx_slash, vfx_hit_spark
 # 테스트: /mm test cast VFX_soul_slash
 VFX_soul_slash:

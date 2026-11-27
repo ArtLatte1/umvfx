@@ -1,5 +1,5 @@
 # 공허 구체 · 총 66틱 (3.30초) · VFX 스킬 실험실에서 생성
-# 필요: MythicMobs 5 + ModelEngine 4
+# 필요: MythicMobs 5 + BetterModel
 # 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_void_orb, vfx_void_burst
 # 테스트: /mm test cast VFX_void_orb
 VFX_void_orb:
@@ -462,7 +462,7 @@ VFX_void_orb_fire:
   Hidden: true
   Skills:
   - sound{s=entity.ender_dragon.shoot;v=1;p=1} @self
-  - projectile{v=12.01;i=1;hR=0.4;vR=0.4;md=9.907;hnp=true;sfo=0.6;syo=1.3;oS=[ - vfx{mid=vfx_void_orb;pid=orb;c=B23FD0} ]} @target
+  - summon{type=VFX_VOID_ORB_FIRE_1;amount=1;pitch=0} @SelfLocation{fo=0.6;so=0.35;y=1.3}
   - effect:particles{p=dragon_breath;a=1;hs=0;vs=0;s=0;y=1.606} @Forward{f=0.627;rot=-16.7;lockpitch=true}
   - effect:particles{p=dragon_breath;a=1;hs=0;vs=0;s=0;y=1.519} @Forward{f=0.959;rot=-35.1;lockpitch=true}
   - effect:particles{p=dragon_breath;a=1;hs=0;vs=0;s=0;y=1.431} @Forward{f=0.424;rot=-49.3;lockpitch=true}

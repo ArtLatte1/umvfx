@@ -53,22 +53,22 @@ box=lambda n,s,y=0:cube(n,[-s/2,y,-s/2],[s/2,y+s,s/2],[0,y+s/2,0],0,{'side':[0,0
 out={}
 out['vfx_magic_circle']=model('vfx_magic_circle',32,32,ring,[{'name':'circle','origin':[0,0,0],'cubes':[plate('c',32,32)]}],
   [{'name':'spin','loop':'loop','len':2,'bones':{'circle':[kf('rotation',0,0,0,0),kf('rotation',1,0,-180,0),kf('rotation',2,0,-360,0)]}}])
-out['vfx_charge_orb']=model('vfx_charge_orb',16,16,solid,[{'name':'orb','origin':[0,0,0],'cubes':[cube('o',[-4,-4,-4],[4,4,4],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
+out['vfx_charge_orb']=model('vfx_charge_orb',16,16,solid,[{'name':'orb','origin':[0,0,0],'cubes':[cube('o',[-16,-16,-16],[16,16,16],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
   [{'name':'charge','loop':'hold','len':.8,'bones':{'orb':[kf('scale',0,.2,.2,.2),kf('scale',.8,1,1,1),kf('rotation',0,0,0,0),kf('rotation',.8,45,90,45)]}}])
-out['vfx_fireball']=model('vfx_fireball',16,16,solid,[{'name':'ball','origin':[0,0,0],'cubes':[cube('b',[-4,-4,-4],[4,4,4],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],[])
-out['vfx_void_orb']=model('vfx_void_orb',16,16,solid,[{'name':'orb','origin':[0,0,0],'cubes':[cube('b',[-5,-5,-5],[5,5,5],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],[])
+out['vfx_fireball']=model('vfx_fireball',16,16,solid,[{'name':'ball','origin':[0,0,0],'cubes':[cube('b',[-16,-16,-16],[16,16,16],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],[])
+out['vfx_void_orb']=model('vfx_void_orb',16,16,solid,[{'name':'orb','origin':[0,0,0],'cubes':[cube('b',[-16,-16,-16],[16,16,16],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],[])
 for nm,st,ln,s0,s1 in [('vfx_explosion','burst',.7,.2,1),('vfx_frost_wave','expand',.8,.1,1)]:
     out[nm]=model(nm,32,32,ring,[{'name':'ring','origin':[0,0,0],'cubes':[plate('r',32,32)]}],
       [{'name':st,'len':ln,'bones':{'ring':[kf('scale',0,s0,1,s0),kf('scale',ln*.8,s1,1,s1),kf('scale',ln,0,0,0)]}}])
-out['vfx_lightning_pillar']=model('vfx_lightning_pillar',16,16,solid,[{'name':'bolt','origin':[0,0,0],'cubes':[cube('b',[-2,0,-2],[2,48,2],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
+out['vfx_lightning_pillar']=model('vfx_lightning_pillar',16,16,solid,[{'name':'bolt','origin':[0,0,0],'cubes':[cube('b',[-8,0,-8],[8,48,8],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
   [{'name':'strike','len':.8,'bones':{'bolt':[kf('scale',0,1,0,1),kf('scale',.15,1.4,1,1.4),kf('scale',.8,0,1,0)]}}])
 out['vfx_slash']=model('vfx_slash',32,16,crescent,[{'name':'slash','origin':[0,0,0],'cubes':[plate('s',32,16)]}],
   [{'name':'slash','len':.5,'bones':{'slash':[kf('rotation',0,0,60,0),kf('rotation',.3,0,-60,0),kf('scale',0,.6,1,.6),kf('scale',.3,1,1,1),kf('scale',.5,0,0,0)]}}])
-out['vfx_hit_spark']=model('vfx_hit_spark',16,16,star,[{'name':'spark','origin':[0,0,0],'cubes':[cube('s',[-8,-8,0],[8,8,0.2],[0,0,0],0,{'north':[0,0,16,16],'south':[0,0,16,16],'side':[0,0,1,1]})]}],
+out['vfx_hit_spark']=model('vfx_hit_spark',16,16,star,[{'name':'spark','origin':[0,0,0],'cubes':[cube('s',[-13.5,-13.5,0],[13.5,13.5,0.2],[0,0,0],0,{'north':[0,0,16,16],'south':[0,0,16,16],'side':[0,0,1,1]})]}],
   [{'name':'hit','len':.4,'bones':{'spark':[kf('scale',0,.3,.3,.3),kf('scale',.15,1.4,1.4,1.4),kf('scale',.4,0,0,0),kf('rotation',0,0,0,0),kf('rotation',.4,0,0,90)]}}])
-out['vfx_ice_spike']=model('vfx_ice_spike',16,16,solid,[{'name':'spike','origin':[0,0,0],'cubes':[cube('s',[-3,0,-3],[3,32,3],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
-  [{'name':'rise','loop':'hold','len':.25,'bones':{'spike':[kf('position',0,0,-32,0),kf('position',.25,0,0,0)]}}])
-out['vfx_void_burst']=model('vfx_void_burst',16,16,solid,[{'name':'shell','origin':[0,0,0],'cubes':[cube('s',[-8,-8,-8],[8,8,8],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
+out['vfx_ice_spike']=model('vfx_ice_spike',16,16,solid,[{'name':'spike','origin':[0,0,0],'cubes':[cube('s',[-6,0,-6],[6,40,6],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
+  [{'name':'rise','loop':'hold','len':.25,'bones':{'spike':[kf('position',0,0,-40,0),kf('position',.25,0,0,0)]}}])
+out['vfx_void_burst']=model('vfx_void_burst',16,16,solid,[{'name':'shell','origin':[0,0,0],'cubes':[cube('s',[-16,-16,-16],[16,16,16],[0,0,0],0,{'side':[0,0,16,16],'up':[0,0,16,16],'down':[0,0,16,16]})]}],
   [{'name':'burst','len':1,'bones':{'shell':[kf('scale',0,.2,.2,.2),kf('scale',.5,1.5,1.5,1.5),kf('scale',1,0,0,0),kf('rotation',0,0,0,0),kf('rotation',1,0,180,0)]}}])
-for k,v in out.items(): open(f'../server/plugins/ModelEngine/blueprints/{k}.bbmodel','w').write(json.dumps(v))
+for k,v in out.items(): open(f'../server/plugins/BetterModel/models/{k}.bbmodel','w').write(json.dumps(v))
 print(len(out))

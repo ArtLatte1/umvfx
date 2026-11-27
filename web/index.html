@@ -131,10 +131,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--grass)}
 </main>
 
 <section class="band">
-  <h2>ModelEngine + MythicMobs로 내보내기</h2>
-  <p class="note">모델 레이어는 투명한 운반용 몹(아머스탠드)을 시전자 기준 위치에 <code>summon</code>하고, 그 몹이 소환되면서 <code>model</code> → <code>state</code>(애니메이션) → <code>scale</code> → <code>tint</code>를 적용하고 정해진 틱 뒤에 <code>remove</code>됩니다. 투사체 모델은 MythicMobs <code>projectile</code>에 ModelEngine <code>vfx</code> 본을 붙입니다. 파티클 레이어는 <code>effect:particles</code>로 함께 나갑니다.</p>
+  <h2>MythicMobs + 모델 엔진으로 내보내기</h2>
+  <div class="bar" style="margin:8px 0"><label for="sEng" style="font-weight:700">모델 엔진</label><select id="sEng" style="width:auto"><option value="bm">BetterModel (무료)</option><option value="me">ModelEngine 4 (유료)</option></select></div>
+  <p class="note" id="engNote"></p>
   <ol>
-    <li>필요한 모델(<span id="needM"></span>)을 <code>plugins/ModelEngine/blueprints/</code> 에 넣고 <code>/meg reload</code></li>
+    <li id="stepM">필요한 모델(<span id="needM"></span>)을 모델 폴더에 넣기</li>
     <li>스킬 파일은 <code>plugins/MythicMobs/Skills/</code>, 몹 파일은 <code>plugins/MythicMobs/Mobs/</code> 에 아래 이름 그대로 저장 (UTF-8) 후 <code>/mm reload</code></li>
     <li><code>/mm mobs spawn VFX_Dummy</code> 로 허수아비를 소환하고, 대상 거리만큼 떨어져서 허수아비를 바라보기</li>
     <li><code id="u2">/mm test cast VFX_fireball</code> 로 스킬 재생 (피해·투사체는 바라보는 대상에게)</li>
@@ -504,7 +505,7 @@ function modelEd(L,P){const lib=MODELS[(L.mid||'').toLowerCase()],proj=L.mode===
  <div><label class="lb" for="f-mode">방식</label><select id="f-mode" data-k="mode">${opts({place:'설치형 (summon)',projectile:'투사체 (vfx)'},L.mode)}</select></div></div>${st}${dl}`;
  if(proj)h+=`<div class="two"><div><label class="lb" for="f-pid">VFX 본 ID</label><input type="text" id="f-pid" data-k="pid" value="${esc(L.pid)}"></div><div><label class="lb" for="f-tint">색 (vfx c=)</label><input type="color" id="f-tint" data-k="tint" value="${L.tint}"></div></div>
   ${rng('arc','포물선 (미리보기)',0,4,.1,L.arc)}${rng('scale','크기 (미리보기)',.1,10,.1,L.scale)}
-  <p class="hint">손에서 대상까지 (단계 길이 − 시작 지연) 틱 동안 날아가도록 속도를 맞춥니다. ModelEngine vfx는 렌더러 본 하나를 보여 주며 애니메이션은 재생하지 않고, MythicMobs 투사체는 직선으로 날아갑니다.</p>`;
+  <p class="hint">손에서 대상까지 (단계 길이 − 시작 지연) 틱 동안 날아가도록 속도를 맞춥니다. BetterModel은 운반용 몹이 모델 전체(애니메이션 포함)를 들고 직선으로 날아가고, ModelEngine은 vfx 본 하나만 보여 줍니다. 게임에서는 포물선 없이 직선으로 날아갑니다.</p>`;
  else h+=`<div class="two"><div><label class="lb" for="f-state">애니메이션 (state)</label><input type="text" id="f-state" data-k="state" list="dlA" value="${esc(L.state)}"></div><div><label class="lb" for="f-loop">반복 모드</label><select id="f-loop" data-k="loop">${opts({ONCE:'ONCE (한 번)',LOOP:'LOOP (반복)',HOLD:'HOLD (끝 유지)'},L.loop)}</select></div></div>
   <div class="two"><div><label class="lb" for="f-anchor">기준점</label><select id="f-anchor" data-k="anchor">${opts(ANC,L.anchor)}</select></div><div><label class="lb" for="f-tint">틴트 (tint)</label><input type="color" id="f-tint" data-k="tint" value="${L.tint}"></div></div>
   ${rng('fo','앞 오프셋',-5,12,.1,L.fo)}${rng('so','옆 (오른쪽 +)',-5,5,.1,L.so)}${rng('yo','높이 오프셋',-2,6,.1,L.yo)}${rng('scale','크기 (scale)',.1,10,.1,L.scale)}
@@ -556,7 +557,8 @@ tl.addEventListener('pointerup',()=>scrub=false);tl.addEventListener('pointercan
 // ---------- 내보내기 ----------
 let files=[],selF=0,expTimer=0;
 const fc=x=>{const v=Math.round(x*100)/100;return v===0?'':String(v)},f2=x=>String(Math.round(x*1000)/1000);
-let flip=false,NEED=[];
+let flip=false,NEED=[],ENG='bm';
+const ENGTXT={bm:['BetterModel','plugins/BetterModel/models/','/bettermodel reload','모델 레이어는 투명한 운반용 몹(아머스탠드)을 시전자 기준 위치에 <code>summon</code>합니다. 그 몹이 소환되면서 BetterModel <code>model</code>(크기 포함) → <code>state</code>(애니메이션) → <code>tint</code>를 적용하고, 유지 틱 뒤에 <code>remove</code>됩니다. 투사체 모델도 운반용 몹으로 만들어, 매 틱 앞으로 <code>teleport</code>시켜 대상까지 날립니다. 반복 모드(LOOP/HOLD)는 .bbmodel 애니메이션의 반복 설정을 따릅니다. 리소스팩은 <code>plugins/BetterModel/build.zip</code>으로 생성됩니다.'],me:['ModelEngine','plugins/ModelEngine/blueprints/','/meg reload','모델 레이어는 투명한 운반용 몹(아머스탠드)을 시전자 기준 위치에 <code>summon</code>하고, 그 몹이 소환되면서 <code>model</code> → <code>state</code>(애니메이션) → <code>scale</code> → <code>tint</code>를 적용하고 정해진 틱 뒤에 <code>remove</code>됩니다. 투사체 모델은 MythicMobs <code>projectile</code>에 ModelEngine <code>vfx</code> 본을 붙입니다.']};
 function buildExport(){const id=sid(),SK='VFX_'+id,UP=id.toUpperCase(),D=S.D,T=total(),Rx=mkR(11),sg=flip?-1:1,H=anc('hand',D),TG=anc('target_center',D);
  const pp=L=>{if(L.type==='dust')return`p=dust;color=${L.color};size=${f2(L.size)}`;if(L.type==='dust_color_transition')return`p=dust_color_transition;color=${L.color};color2=${L.color2};size=${f2(L.size)}`;return'p='+L.type};
  const at=(x,z)=>{const f=Math.hypot(x,z);if(f<.005)return'@Forward{f=0;lockpitch=true}';let r=Math.atan2(x,z)*180/Math.PI*sg;r=Math.round(r*10)/10;return`@Forward{f=${f2(f)};${r?`rot=${r};`:''}lockpitch=true}`};
@@ -569,8 +571,10 @@ function buildExport(){const id=sid(),SK='VFX_'+id,UP=id.toUpperCase(),D=S.D,T=t
   for(let i=0;i<P.dur;i++){if(i>0)ln.push('  - delay 1');
    P.layers.forEach((L,li)=>{
     if(L.kind==='model'){if(Math.min(+L.delay||0,P.dur-1)!==i)return;const mid=(L.mid||'model').toLowerCase();need.add(mid);
-     if(L.mode==='projectile'){const dist=Math.hypot(TG[0]-H[0],TG[1]-H[1],TG[2]-H[2]),tk=Math.max(1,P.dur-i);
+     if(L.mode==='projectile'&&ENG==='me'){const dist=Math.hypot(TG[0]-H[0],TG[1]-H[1],TG[2]-H[2]),tk=Math.max(1,P.dur-i);
       ln.push(`  - projectile{v=${f2(dist/(tk/20))};i=1;hR=0.4;vR=0.4;md=${f2(dist+1.5)};hnp=true;sfo=${f2(H[2])};syo=${f2(H[1])};oS=[ - vfx{mid=${mid};pid=${L.pid||'vfx'};c=${hx(L.tint)}} ]} @target`)}
+     else if(L.mode==='projectile'){const name=`VFX_${UP}_${PH[pi].k.toUpperCase()}_${li+1}`,tk=Math.max(1,P.dur-i),dist=Math.hypot(TG[0]-H[0],TG[2]-H[2]);carriers.push({name,mid,L,proj:{tk,step:dist/tk}});
+      ln.push(`  - summon{type=${name};amount=1;pitch=0} ${loc(H[0],H[1],H[2])}`)}
      else{const name=`VFX_${UP}_${PH[pi].k.toUpperCase()}_${li+1}`,A=anc(L.anchor,D);carriers.push({name,mid,L});
       ln.push(`  - summon{type=${name};amount=1;pitch=0} ${loc(A[0]-(+L.so||0),A[1]+(+L.yo||0),A[2]+(+L.fo||0))}`)}
      return}
@@ -578,9 +582,14 @@ function buildExport(){const id=sid(),SK='VFX_'+id,UP=id.toUpperCase(),D=S.D,T=t
     for(const c of o)ln.push(c.c?`  - effect:particles{${p};a=${c.n};hs=${f2(Math.max(c.d[0],c.d[2]))};vs=${f2(c.d[1])};s=${f2(Math.abs(c.s))};y=${f2(c.p[1])}} ${at(c.p[0],c.p[2])}`:`  - effect:particles{${p};a=1;hs=0;vs=0;s=0;y=${f2(c.p[1])}} ${at(c.p[0],c.p[2])}`)})}
   body.push(...ln)});
  NEED=[...need];
- const head=[`# ${S.name} · 총 ${T}틱 (${(T/20).toFixed(2)}초) · VFX 스킬 실험실에서 생성`,`# 필요: MythicMobs 5 + ModelEngine 4`,`# 필요한 모델: ${NEED.join(', ')||'없음'}`,`# 테스트: /mm test cast ${SK}`,`${SK}:`,'  Cooldown: 0','  Skills:'];
+ const head=[`# ${S.name} · 총 ${T}틱 (${(T/20).toFixed(2)}초) · VFX 스킬 실험실에서 생성`,`# 필요: MythicMobs 5 + ${ENGTXT[ENG][0]}`,`# 필요한 모델: ${NEED.join(', ')||'없음'}`,`# 테스트: /mm test cast ${SK}`,`${SK}:`,'  Cooldown: 0','  Skills:'];
  S.phases.forEach((P,pi)=>{head.push(`  - skill{s=${SK}_${PH[pi].k}} @self`);if(pi<3)head.push(`  - delay ${P.dur}`)});
- const mob=carriers.map(({name,mid,L})=>{const r=[`${name}:`,'  Type: ARMOR_STAND','  Options:','    Invisible: true','    Invincible: true','    Silent: true','    HasGravity: false','    Marker: true','    Collidable: false','    Despawn: true','    PreventOtherDrops: true','  Skills:',`  - model{mid=${mid};usm=true} @self ~onSpawn`];
+ const mob=carriers.map(({name,mid,L,proj})=>{const r=[`${name}:`,'  Type: ARMOR_STAND','  Options:','    Invisible: true','    Invincible: true','    Silent: true','    HasGravity: false','    Marker: true','    Collidable: false','    Despawn: true','    PreventOtherDrops: true','  Skills:',`  - model{mid=${mid};usm=true} @self ~onSpawn`];
+  if(ENG==='bm'){r[r.length-1]=`  - model{mid=${mid};s=${f2(+L.scale||1)}} @self ~onSpawn`;
+   if(L.state)r.push(`  - state{mid=${mid};s=${L.state};sp=${f2(+L.speed||1)};li=${+L.li||0};lo=${+L.lo||0}} @self ~onSpawn`);
+   if(hx(L.tint)!=='FFFFFF')r.push(`  - tint{mid=${mid};c=${hx(L.tint)}} @self ~onSpawn`);
+   if(proj){r.push(`  - teleport{repeat=${proj.tk};repeatInterval=1} @Forward{f=${f2(proj.step)};lockpitch=true} ~onSpawn`);r.push(`  - remove{delay=${proj.tk+1}} @self ~onSpawn`)}
+   else r.push(`  - remove{delay=${Math.max(1,+L.life||1)}} @self ~onSpawn`);return r.join('\n')}
   if(L.state)r.push(`  - state{mid=${mid};s=${L.state};sp=${f2(+L.speed||1)};li=${+L.li||0};lo=${+L.lo||0};l=${L.loop||'ONCE'}} @self ~onSpawn`);
   if(+L.scale!==1)r.push(`  - scale{mid=${mid};s=${f2(+L.scale)}} @self ~onSpawn`);
   if(hx(L.tint)!=='FFFFFF')r.push(`  - tint{mid=${mid};c=${hx(L.tint)}} @self ~onSpawn`);
@@ -589,8 +598,10 @@ function buildExport(){const id=sid(),SK='VFX_'+id,UP=id.toUpperCase(),D=S.D,T=t
  if(carriers.length)files.push({path:`Mobs/vfx_${id}_models.yml`,text:`# ${S.name}의 모델 VFX 운반용 몹 (소환되면 모델을 붙이고 애니메이션 재생 후 사라짐)\n`+mob});
  files.push({path:'Mobs/vfx_dummy.yml',text:`VFX_Dummy:\n  Type: HUSK\n  Display: '&e실험용 허수아비'\n  Health: 1000\n  Damage: 0\n  Options:\n    NoAI: true\n    Silent: true\n    MovementSpeed: 0\n    KnockbackResistance: 1\n    PreventOtherDrops: true\n    Persistent: true`});
  if(selF>=files.length)selF=0;
- $('#u2').textContent=`/mm test cast ${SK}`;$('#needM').textContent=NEED.map(m=>m+'.bbmodel').join(', ')||'없음';renderFiles();renderLib()}
+ $('#u2').textContent=`/mm test cast ${SK}`;const E=ENGTXT[ENG];$('#engNote').innerHTML=E[3];$('#stepM').innerHTML=`필요한 모델(<span id="needM"></span>)을 <code>${E[1]}</code> 에 넣고 <code>${E[2]}</code>`;$('#needM').textContent=NEED.map(m=>m+'.bbmodel').join(', ')||'없음';renderFiles();renderLib()}
 $('#cFlip').onchange=e=>{flip=e.target.checked;buildExport()};
+$('#sEng').onchange=e=>{ENG=e.target.value;try{localStorage.setItem('vfxlab-eng',ENG)}catch(x){}buildExport()};
+try{const e=localStorage.getItem('vfxlab-eng');if(e==='me'||e==='bm'){ENG=e;$('#sEng').value=e}}catch(x){}
 // ---------- 모델 라이브러리 UI ----------
 function renderLib(){const ids=Object.keys(MODELS);
  $('#mods').innerHTML=ids.map(k=>`<div class="mod">${esc(k)} <small>애니 ${Object.keys(MODELS[k].anims).length}개${MODELS[k].mem?' · 새로고침 시 사라짐':''}</small><button data-rm="${esc(k)}">빼기</button></div>`).join('');

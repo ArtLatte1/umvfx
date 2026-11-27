@@ -1,5 +1,5 @@
 # 화염구 · 총 52틱 (2.60초) · VFX 스킬 실험실에서 생성
-# 필요: MythicMobs 5 + ModelEngine 4
+# 필요: MythicMobs 5 + BetterModel
 # 필요한 모델: vfx_magic_circle, vfx_charge_orb, vfx_fireball, vfx_explosion
 # 테스트: /mm test cast VFX_fireball
 VFX_fireball:
@@ -256,7 +256,7 @@ VFX_fireball_fire:
   Hidden: true
   Skills:
   - sound{s=entity.blaze.shoot;v=1;p=1} @self
-  - projectile{v=12.347;i=1;hR=0.4;vR=0.4;md=8.908;hnp=true;sfo=0.6;syo=1.3;oS=[ - vfx{mid=vfx_fireball;pid=ball;c=FF5A1F} ]} @target
+  - summon{type=VFX_FIREBALL_FIRE_1;amount=1;pitch=0} @SelfLocation{fo=0.6;so=0.35;y=1.3}
   - effect:particles{p=flame;a=1;hs=0;vs=0;s=0;y=1.508} @Forward{f=0.636;rot=-19.4;lockpitch=true}
   - effect:particles{p=flame;a=1;hs=0;vs=0;s=0;y=1.425} @Forward{f=0.904;rot=-34.3;lockpitch=true}
   - effect:particles{p=flame;a=1;hs=0;vs=0;s=0;y=1.342} @Forward{f=0.483;rot=-42.8;lockpitch=true}

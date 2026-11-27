@@ -1,5 +1,5 @@
 # 서리 충격파 · 총 56틱 (2.80초) · VFX 스킬 실험실에서 생성
-# 필요: MythicMobs 5 + ModelEngine 4
+# 필요: MythicMobs 5 + BetterModel
 # 필요한 모델: vfx_magic_circle, vfx_frost_wave, vfx_ice_spike
 # 테스트: /mm test cast VFX_frost_wave
 VFX_frost_wave:
