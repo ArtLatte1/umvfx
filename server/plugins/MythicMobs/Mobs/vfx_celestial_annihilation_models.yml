@@ -1,0 +1,26 @@
+VFX_CELESTIAL_ANNIHILATION_PREVIEW:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=VFX_CelestialAnnihilationTimeline} @self ~onSpawn
+
+VFX_CELESTIAL_ANNIHILATION_COMBAT:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=VFX_CelestialAnnihilationTimeline} @self ~onSpawn
+  - skill{s=VFX_CelestialAnnihilationDamage;delay=59} @self ~onSpawn

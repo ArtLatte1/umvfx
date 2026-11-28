@@ -10,6 +10,17 @@
 | `server/` | Paper 1.21.4 테스트 서버 설정과 프리셋 스킬 8개 (화염구, 번개 일격, 영혼 검기, 서리 충격파, 공허 구체, 비전 창, 화염 폭발, 빙결 포격), 허수아비 몹, 전용 스킬 모델 3개와 임시 모델 11개 (`plugins/BetterModel/models`) |
 | `tools/` | 프리셋 스킬 재생성(`export_presets.js`), 임시 모델 생성(`make_placeholder_models.py`) |
 
+## 천공 섬멸진 · ModelEngine 4
+
+자바판 1.21.4 테스트 서버의 ModelEngine 4와 MythicMobs 5용입니다. 바닥부터 높이 49블록까지 마법진 4개가 차례로 켜지고, 약 2.85초 뒤 높이 72블록의 청백색 광기둥, 빛 커튼과 충격파가 터집니다. 바닥 마법진 지름은 약 56블록, 충격파의 최대 반경은 약 34블록입니다.
+
+1. 저장소의 `server/plugins` 아래 천공 섬멸진 `.bbmodel`과 YAML 두 파일을 서버의 같은 플러그인 경로에 복사합니다.
+2. 서버 콘솔에서 `meg reload models`를 실행합니다. 모델 재생성 로그가 끝나면 `mm reload`를 실행합니다.
+3. ModelEngine이 생성한 리소스팩을 기존 서버 리소스팩 배포 과정에 반영하고 클라이언트에 다시 적용합니다.
+4. 넓고 평평한 곳에서 시전합니다. `/mm test cast VFX_CelestialAnnihilationPreview`는 연출용입니다. `/mm test cast VFX_CelestialAnnihilation`은 중심 반경 24블록 내 설정된 적대 몹에게 피해 40을 한 번 입힙니다.
+
+서버 실행과 인게임 렌더링은 검증하지 않았습니다.
+
 ## 테스트 서버 사용법 (BetterModel)
 
 jar 파일은 저장소에 포함하지 않습니다. 직접 받아서 넣으세요.
