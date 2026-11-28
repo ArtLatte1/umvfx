@@ -1,0 +1,32 @@
+# /mm test cast VFX_annihilation
+VFX_annihilation:
+  Cooldown: 8
+  Skills:
+  - summon{type=VFX_ANNIHILATION_FX;amount=1} @SelfLocation
+
+VFX_annihilation_fx:
+  Hidden: true
+  Skills:
+  - model{mid=vfx_annihilation;s=4} @self
+  - state{mid=vfx_annihilation;s=cast;sp=1;li=0;lo=0} @self
+  - sound{s=block.beacon.activate;v=3;p=0.65} @self
+  - delay 20
+  - sound{s=block.amethyst_block.chime;v=3;p=1.2} @self
+  - effect:particles{p=end_rod;a=22;hs=4;vs=1.2;s=0.07;y=0.7} @self
+  - delay 20
+  - state{mid=vfx_annihilation;s=cast;remove=true} @self
+  - state{mid=vfx_annihilation;s=fire;sp=1;li=0;lo=0} @self
+  - delay 3
+  - sendtitle{title="&e";subtitle="";fadeIn=0;duration=3;fadeOut=16} @PlayersInRadius{r=48} ?playerwithin{d=24}
+  - potion{type=DARKNESS;duration=40;level=0;hasParticles=false;hasIcon=false} @PlayersInRadius{r=48} ?playerwithin{d=24}
+  - sound{s=entity.warden.sonic_boom;v=4;p=0.85} @self
+  - sound{s=entity.lightning_bolt.thunder;v=2;p=1.3} @self
+  - effect:particlesphere{p=end_rod;a=80;r=4;s=0.18} @SelfLocation{y=1.3}
+  - effect:particles{p=electric_spark;a=48;hs=5.5;vs=0.9;s=0.35;y=0.7} @self
+  - damage{a=40} @EntitiesInRadius{r=24;ignore=players,animals}
+  - delay 12
+  - effect:particles{p=end_rod;a=32;hs=3;vs=4.5;s=0.08;y=9} @self
+  - delay 15
+  - state{mid=vfx_annihilation;s=fire;remove=true} @self
+  - state{mid=vfx_annihilation;s=fade;sp=1;li=0;lo=0} @self
+  - remove{delay=18} @self

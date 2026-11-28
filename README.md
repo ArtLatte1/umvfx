@@ -50,3 +50,14 @@ python3 tools/make_placeholder_models.py   # 임시 모델 → server/plugins/Be
 - `vfx_carrier_beam`: 바닥 예고 원 → 빛기둥 낙하 → 착지 충격파 (`strike`), 운반 몹 `VFX_CARRIER_BEAM`
 - 페이즈 전환(체력 66%·33%): 코어 노출 애니메이션, 화면 플래시(`sendtitle` + 리소스팩 `VFX_Glow`의 U+E000 글리프), 짧은 암전(`potion`), 충격파
 - 모델 3종과 VFX_Glow는 `python3 tools/make_carrier_model.py`(numpy, Pillow)로 다시 생성
+
+## 대규모 섬멸 마법
+
+`VFX_annihilation`은 바닥 마법진, 높이별 마법진 3층, 기울어진 룬 고리 2개, 청백색 광기둥과 빛 커튼을 재생합니다. 2초간 충전한 뒤 최대 높이 약 72블록의 광기둥이 떨어지고, 착지점 반경 24블록 안에서 MythicMobs가 플레이어와 동물로 분류하지 않는 생명체에게 피해 40을 한 번 줍니다.
+
+1. 저장소에서 `server\sync_to_server.bat`를 실행합니다.
+2. 서버 콘솔에서 `bettermodel reload`, 모델 불러오기가 끝나면 `mm reload`를 실행합니다. 콘솔에서 성공한 모델 수와 오류 여부를 확인합니다.
+3. `server\copy_resourcepack.bat`를 실행합니다. 게임에서 `VFX_Models`와 `VFX_Glow_HQ`를 켜고 **F3+T**로 새로고침합니다.
+4. 넓은 곳에서 `/mm test cast VFX_annihilation`을 실행하거나, 콘솔에서 `mm mobs spawn VFX_ANNIHILATION_FX 1 vfx_world,0,120,10`으로 테스트합니다. 두 경로 모두 광역 피해가 발동합니다.
+
+모델을 다시 생성하려면 numpy와 Pillow가 설치된 Python에서 `python tools/make_annihilation_model.py`를 실행합니다. 시전·발사·소멸 단계는 모델의 `cast`, `fire`, `fade` 애니메이션과 MythicMobs 스킬의 틱 간격으로 맞춥니다.
