@@ -8,7 +8,7 @@
 |---|---|
 | `web/index.html` | VFX 스킬 실험실 (브라우저에서 바로 열기). 3D 무대, 시전→차징→발사→피격 타임라인, 모델·파티클 레이어 편집, `.bbmodel` 미리보기, MythicMobs/ModelEngine YAML 내보내기 |
 | `server/` | Paper 1.21.4 테스트 서버 설정과 프리셋 스킬 8개 (화염구, 번개 일격, 영혼 검기, 서리 충격파, 공허 구체, 비전 창, 화염 폭발, 빙결 포격), 허수아비 몹, 전용 스킬 모델 3개와 임시 모델 11개 (`plugins/BetterModel/models`) |
-| `server/resourcepack/VFX_Glow` | CARRIER 보스용 발광 리소스팩 (halo·빛기둥·충격파, 카메라를 바라보는 item_display용) |
+| `server/resourcepack/VFX_Glow` | CARRIER 보스 화면 플래시용 글리프 리소스팩 |
 | `tools/` | 프리셋 스킬 재생성(`export_presets.js`), 임시 모델 생성(`make_placeholder_models.py`), CARRIER 코어 모델 생성(`make_carrier_model.py`) |
 
 ## 테스트 서버 사용법 (BetterModel)
@@ -41,11 +41,10 @@ python3 tools/make_placeholder_models.py   # 임시 모델 → server/plugins/Be
 
 ## CARRIER 보스
 
-마플 마인크래프트 채널 2026-10-15 생방송(1:06~1:12)의 CARRIER 보스전 연출을 서버용으로 옮긴 것입니다. 모드 없이 동작합니다.
+마플 마인크래프트 채널 2026-10-15 생방송(1:06~1:12)의 CARRIER 보스전 연출을 서버용으로 옮긴 것입니다. 모드 없이 동작하며, 마인크래프트 명령어(command 메커닉)를 쓰지 않고 **BetterModel 모델·애니메이션 + MythicMobs 메커닉**만으로 만듭니다.
 
-- 코어: BetterModel 모델 `vfx_carrier_core` (64px 발광 균열, `idle` 회전·부유, `exposed` 페이즈 전환). `python3 tools/make_carrier_model.py`로 다시 생성
-- 광원 6겹(방사광·halo·뜨거운 중심광·흐르는 빛 고리 2개·가로 렌즈 플레어), 빛기둥·예고 원·충격파: `item_display` + `VFX_Glow` 리소스팩. 256px 텍스처와 애니메이션 텍스처는 `python3 tools/make_carrier_glow.py`(numpy, Pillow)로 생성
-- 페이즈 전환 때 화면 플래시(커스텀 폰트 글리프 title)와 짧은 암전
-- halo가 코어 중심과 높이가 안 맞으면 `Skills/vfx_carrier.yml`의 `translation:[0f,0.55f,0f]` Y 값을 일괄 수정
-- 영상 같은 화면 전체 블룸은 바닐라로 불가능해서 발광 판을 겹쳐 흉내 냅니다
-- 서버가 꺼진 사이 남은 디스플레이 정리: `/kill @e[type=item_display,tag=vfx_carrier]`
+- `vfx_carrier_core`: 금 간 발광 코어 + halo·뜨거운 중심광·회전 방사광(교차 판이라 어느 각도에서도 둥글게 보임) + 서로 반대로 도는 빛 고리 2개 + 가로 렌즈 플레어. 애니메이션 `idle`(루프), `exposed`(페이즈 전환)
+- `vfx_carrier_shock`: 바닥으로 퍼지는 충격파 2겹 (`burst`), 운반 몹 `VFX_CARRIER_SHOCK`
+- `vfx_carrier_beam`: 바닥 예고 원 → 빛기둥 낙하 → 착지 충격파 (`strike`), 운반 몹 `VFX_CARRIER_BEAM`
+- 페이즈 전환(체력 66%·33%): 코어 노출 애니메이션, 화면 플래시(`sendtitle` + 리소스팩 `VFX_Glow`의 U+E000 글리프), 짧은 암전(`potion`), 충격파
+- 모델 3종과 VFX_Glow는 `python3 tools/make_carrier_model.py`(numpy, Pillow)로 다시 생성
