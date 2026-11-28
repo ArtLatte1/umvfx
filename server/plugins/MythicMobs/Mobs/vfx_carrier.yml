@@ -26,13 +26,10 @@ VFX_Carrier:
   - setvariable{var=caster.phase;type=INTEGER;value=1} @self ~onSpawn
   - skill{s=VFX_carrier_loop} @self ~onTimer:60
   - skill{s=VFX_carrier_ambient} @self ~onTimer:4
-  - skill{s=VFX_carrier_beam} @PlayersInRadius{r=24} ~onTimer:200
-  # 2페이즈
-  - skill{s=VFX_carrier_phase} @self ~onDamaged ?variableequals{var=caster.phase;value=1} ?health{h=<990}
-  - setvariable{var=caster.phase;type=INTEGER;value=2} @self ~onDamaged ?variableequals{var=caster.phase;value=1} ?health{h=<990}
-  # 3페이즈
-  - skill{s=VFX_carrier_phase} @self ~onDamaged ?variableequals{var=caster.phase;value=2} ?health{h=<500}
-  - setvariable{var=caster.phase;type=INTEGER;value=3} @self ~onDamaged ?variableequals{var=caster.phase;value=2} ?health{h=<500}
+  - skill{s=VFX_carrier_beam} @PlayersInRadius{r=24} ~onTimer:200 ?playerwithin{d=24}
+  # 페이즈 전환: 0.5초마다 보스 자신의 체력 확인 (피격 트리거 대신, 한 번만 실행)
+  - skill{s=VFX_carrier_to2} @self ~onTimer:10 ?variableequals{var=caster.phase;value=1} ?health{h=<990}
+  - skill{s=VFX_carrier_to3} @self ~onTimer:10 ?variableequals{var=caster.phase;value=2} ?health{h=<500}
   # 정리
   - skill{s=VFX_carrier_cleanup} @self ~onDeath
   - skill{s=VFX_carrier_cleanup} @self ~onDespawn

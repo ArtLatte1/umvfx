@@ -118,6 +118,19 @@ VFX_carrier_beam:
   - delay 9
   - command{c="kill @e[type=item_display,tag=vfx_t_<target.uuid>,tag=vfx_c_<caster.uuid>]"}
 
+# ---------- 페이즈 상태 전환 (Mobs/vfx_carrier.yml 의 onTimer 에서 호출) ----------
+VFX_carrier_to2:
+  Hidden: true
+  Skills:
+  - setvariable{var=caster.phase;type=INTEGER;value=2} @self
+  - skill{s=VFX_carrier_phase} @self
+
+VFX_carrier_to3:
+  Hidden: true
+  Skills:
+  - setvariable{var=caster.phase;type=INTEGER;value=3} @self
+  - skill{s=VFX_carrier_phase} @self
+
 # ---------- 정리 ----------
 VFX_carrier_cleanup:
   Hidden: true
