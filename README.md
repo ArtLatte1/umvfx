@@ -10,18 +10,16 @@
 | `server/` | Paper 1.21.4 테스트 서버 설정과 프리셋 스킬 8개 (화염구, 번개 일격, 영혼 검기, 서리 충격파, 공허 구체, 비전 창, 화염 폭발, 빙결 포격), 허수아비 몹, 전용 스킬 모델 3개와 임시 모델 11개 (`plugins/BetterModel/models`) |
 | `tools/` | 프리셋 스킬 재생성(`export_presets.js`), 임시 모델 생성(`make_placeholder_models.py`) |
 
-## 바닐라 스킬 · 천공 섬멸진
+## 천공 섬멸진 · ModelEngine 4
 
-자바판 1.21.4에서 동작하는 데이터팩입니다. `server/datapacks/umvfx_annihilation` 폴더를 대상 월드의 `datapacks` 폴더에 복사한 뒤 `/reload`를 실행하세요. 기본 서버라면 보통 `server/world/datapacks`입니다.
+자바판 1.21.4 테스트 서버의 ModelEngine 4와 MythicMobs 5용입니다. 바닥부터 높이 49블록까지 마법진 4개가 차례로 켜지고, 약 2.85초 뒤 높이 72블록의 청백색 광기둥, 빛 커튼과 충격파가 터집니다. 바닥 마법진 지름은 약 56블록, 충격파의 최대 반경은 약 34블록입니다.
 
-먼저 마법이 떨어질 바닥 위치를 지정하고, 약 35블록 떨어져서 보세요.
+1. 저장소의 `server/plugins` 아래 천공 섬멸진 `.bbmodel`과 YAML 두 파일을 서버의 같은 플러그인 경로에 복사합니다.
+2. 서버 콘솔에서 `meg reload models`를 실행합니다. 모델 재생성 로그가 끝나면 `mm reload`를 실행합니다.
+3. ModelEngine이 생성한 리소스팩을 기존 서버 리소스팩 배포 과정에 반영하고 클라이언트에 다시 적용합니다.
+4. 넓고 평평한 곳에서 시전합니다. `/mm test cast VFX_CelestialAnnihilationPreview`는 연출용입니다. `/mm test cast VFX_CelestialAnnihilation`은 중심 반경 24블록 내 설정된 적대 몹에게 피해 40을 한 번 입힙니다.
 
-| 명령 | 동작 |
-|---|---|
-| `/execute positioned <x> <y> <z> run function umvfx:annihilation/preview` | 마법진, 청백색 광기둥, 충격파와 효과음을 재생합니다. |
-| `/execute positioned <x> <y> <z> run function umvfx:annihilation/cast` | 같은 연출을 재생하고, 발사 순간 중심 반경 24블록 안의 지정된 적대 몹에 마법 피해 40을 한 번 줍니다. |
-
-바닥 마법진은 지름 56블록, 공중 마법진은 지상 12·28·49블록, 광기둥은 높이 72블록입니다. 충격파는 반경 34블록까지 퍼지며, 지형과 플레이어는 피해를 받지 않습니다. 기본 파티클과 디스플레이 엔티티로 재생하므로 플러그인, 외부 셰이더, 리소스팩 없이 적용할 수 있습니다.
+서버 실행과 인게임 렌더링은 검증하지 않았습니다.
 
 ## 테스트 서버 사용법 (BetterModel)
 

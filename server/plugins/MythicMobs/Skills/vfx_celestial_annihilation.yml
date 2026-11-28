@@ -1,0 +1,35 @@
+VFX_CelestialAnnihilation:
+  Cooldown: 8
+  Skills:
+  - summon{type=VFX_CELESTIAL_ANNIHILATION_COMBAT;amount=1;pitch=0} @SelfLocation{y=0.05}
+
+VFX_CelestialAnnihilationPreview:
+  Cooldown: 5
+  Skills:
+  - summon{type=VFX_CELESTIAL_ANNIHILATION_PREVIEW;amount=1;pitch=0} @SelfLocation{y=0.05}
+
+VFX_CelestialAnnihilationTimeline:
+  Skills:
+  - model{mid=vfx_celestial_annihilation;scale=16;hitbox=false;showhitbox=false;showshadow=false;lockpitch=true;lockyaw=true;radius=96} @self
+  - brightness{mid=vfx_celestial_annihilation;b=15;s=15} @self
+  - delay 2
+  - state{mid=vfx_celestial_annihilation;s=annihilate;li=0;lo=0} @self
+  - sound{s=block.beacon.activate;v=2.5;p=0.65} @self
+  - delay 32
+  - sound{s=block.amethyst_block.chime;v=3;p=1.25} @self
+  - delay 25
+  - sound{s=entity.warden.sonic_boom;v=5;p=0.85} @self
+  - sound{s=entity.generic.explode;v=4;p=0.76} @self
+  - effect:particles{p=end_rod;a=70;hs=2.5;vs=1.8;s=0.16} @self
+  - delay 42
+  - remove @self
+
+VFX_CelestialAnnihilationDamage:
+  Skills:
+  - skill{s=VFX_CelestialAnnihilationHit} @EIR{r=24}
+
+VFX_CelestialAnnihilationHit:
+  TargetConditions:
+  - entitytype{t=ZOMBIE,HUSK,DROWNED,SKELETON,STRAY,BOGGED,CREEPER,SPIDER,CAVE_SPIDER,SLIME,MAGMA_CUBE,BLAZE,BREEZE,GHAST,PHANTOM,PILLAGER,VINDICATOR,EVOKER,RAVAGER,VEX,WITCH,WARDEN,WITHER,WITHER_SKELETON,SHULKER,GUARDIAN,ELDER_GUARDIAN,HOGLIN,ZOGLIN,PIGLIN_BRUTE,SILVERFISH,ENDERMITE,ZOMBIE_VILLAGER} true
+  Skills:
+  - damage{amount=40}
