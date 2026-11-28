@@ -43,8 +43,9 @@ python3 tools/make_placeholder_models.py   # 임시 모델 → server/plugins/Be
 
 마플 마인크래프트 채널 2026-10-15 생방송(1:06~1:12)의 CARRIER 보스전 연출을 서버용으로 옮긴 것입니다. 모드 없이 동작합니다.
 
-- 코어와 빛 고리 2개: BetterModel 모델 `vfx_carrier_core` (`idle` 회전 루프, `exposed` 페이즈 전환). `python3 tools/make_carrier_model.py`로 다시 생성
-- halo·빛기둥·충격파: 카메라를 바라보는 `item_display` + `VFX_Glow` 리소스팩 (`umvfx:carrier_halo` / `carrier_beam` / `carrier_shock`)
+- 코어: BetterModel 모델 `vfx_carrier_core` (64px 발광 균열, `idle` 회전·부유, `exposed` 페이즈 전환). `python3 tools/make_carrier_model.py`로 다시 생성
+- 광원 6겹(방사광·halo·뜨거운 중심광·흐르는 빛 고리 2개·가로 렌즈 플레어), 빛기둥·예고 원·충격파: `item_display` + `VFX_Glow` 리소스팩. 256px 텍스처와 애니메이션 텍스처는 `python3 tools/make_carrier_glow.py`(numpy, Pillow)로 생성
+- 페이즈 전환 때 화면 플래시(커스텀 폰트 글리프 title)와 짧은 암전
 - halo가 코어 중심과 높이가 안 맞으면 `Skills/vfx_carrier.yml`의 `translation:[0f,0.55f,0f]` Y 값을 일괄 수정
 - 영상 같은 화면 전체 블룸은 바닐라로 불가능해서 발광 판을 겹쳐 흉내 냅니다
 - 서버가 꺼진 사이 남은 디스플레이 정리: `/kill @e[type=item_display,tag=vfx_carrier]`

@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "umvfx:font/flash.png",
+      "height": 256,
+      "ascent": 140,
+      "chars": [
+        "\ue000"
+      ]
+    }
+  ]
+}

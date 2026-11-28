@@ -1,6 +1,6 @@
 # CARRIER 보스 (스킬: Skills/vfx_carrier.yml, 모델: vfx_carrier_core, 리소스팩: VFX_Glow)
 # 체력 990 이하 → 2페이즈, 500 이하 → 3페이즈 (전환 때마다 코어 노출 + 충격파)
-# 10초마다 주변 플레이어 위치에 빛기둥
+# 페이즈 전환 때 화면 플래시·암전, 10초마다 주변 플레이어 위치에 빛기둥(1초 예고 원)
 VFX_Carrier:
   Type: HUSK
   Display: '&e&lCARRIER'
@@ -24,7 +24,8 @@ VFX_Carrier:
   Skills:
   - skill{s=VFX_carrier_spawn} @self ~onSpawn
   - setvariable{var=caster.phase;type=INTEGER;value=1} @self ~onSpawn
-  - skill{s=VFX_carrier_pulse} @self ~onTimer:40
+  - skill{s=VFX_carrier_loop} @self ~onTimer:60
+  - skill{s=VFX_carrier_ambient} @self ~onTimer:4
   - skill{s=VFX_carrier_beam} @PlayersInRadius{r=24} ~onTimer:200
   # 2페이즈
   - skill{s=VFX_carrier_phase} @self ~onDamaged ?variableequals{var=caster.phase;value=1} ?health{h=<990}

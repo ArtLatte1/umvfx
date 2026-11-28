@@ -2,64 +2,121 @@
 # 필요: MythicMobs 5 + BetterModel(vfx_carrier_core) + 리소스팩 VFX_Glow (server/resourcepack/VFX_Glow)
 # 몹: /mm mobs spawn VFX_Carrier   (Mobs/vfx_carrier.yml)
 #
-#  - 코어·고리 회전: BetterModel 모델 vfx_carrier_core (애니메이션 idle / exposed)
-#  - halo(금빛 광원): 카메라를 바라보는 item_display, 보스에 태워서 따라다님, 숨쉬듯 맥동
-#  - shock(충격파): 페이즈 전환 때 바닥으로 퍼지는 링
-#  - beam(빛기둥): 대상 플레이어 위치에 떨어지는 기둥
-# halo 높이가 코어 중심과 안 맞으면 translation 의 Y(0.55f)만 일괄 수정
+# 광원은 item_display 6겹을 보스에 태워서 따라다니게 함 (카메라 기준 앞뒤로 배치해 블룸처럼 보이게)
+#   rays  : 회전하는 방사광 (가장 뒤)        halo : 넓게 번지는 금빛 광원
+#   core  : 코어 뒤의 뜨거운 흰 빛           ringa/ringb : 흐르는 에너지 빛 고리 2개 (반대 방향 회전)
+#   flare : 가로 렌즈 플레어 줄 (코어 앞)
+# 높이가 안 맞으면 이 파일의 translation Y(0.55f)를 일괄 수정. 텍스처는 tools/make_carrier_glow.py 로 생성
 
-# ---------- 소환 시 ----------
+# ---------- 소환 ----------
 VFX_carrier_spawn:
   Hidden: true
   Skills:
   - model{mid=vfx_carrier_core;s=2.2} @self
   - state{mid=vfx_carrier_core;s=idle;sp=1;li=0;lo=0} @self
-  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_halo,vfx_carrier_new],billboard:center,brightness:{sky:15,block:15},view_range:2f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_halo'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[6f,6f,6f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_rays,vfx_carrier_new],billboard:center,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_rays'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.8f],scale:[10f,10f,10f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_halo,vfx_carrier_new],billboard:center,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_halo'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.6f],scale:[7f,7f,7f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_core,vfx_carrier_new],billboard:center,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_core'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.2f],scale:[3.6f,3.6f,3.6f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_ringa,vfx_carrier_new],billboard:fixed,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_ring'}},transformation:{left_rotation:{angle:1.0472f,axis:[1f,0f,0f]},right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[6.4f,6.4f,6.4f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_ringb,vfx_carrier_new],billboard:fixed,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_ring'}},transformation:{left_rotation:{angle:1.0472f,axis:[0.6f,0.8f,0f]},right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[7.6f,7.6f,7.6f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_flare,vfx_carrier_new],billboard:center,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_flare'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,1.5f],scale:[16f,2f,1f]}}"}
   - delay 1
   - command{c="execute as @e[type=item_display,tag=vfx_carrier_new] run tag @s add vfx_c_<caster.uuid>"}
   - command{c="execute as @e[type=item_display,tag=vfx_carrier_new] run ride @s mount <caster.uuid>"}
   - command{c="tag @e[type=item_display,tag=vfx_carrier_new] remove vfx_carrier_new"}
 
-# ---------- halo 맥동 (onTimer:40) ----------
-VFX_carrier_pulse:
+# ---------- 반복 (onTimer:60): 20틱마다 고리·방사광 120도 회전, 광원 맥동 ----------
+VFX_carrier_loop:
   Hidden: true
   Skills:
-  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[7.5f,7.5f,7.5f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_ringa] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:1.0472f,axis:[1f,0f,0f]},right_rotation:{angle:2.0944f,axis:[0f,0f,1f]},translation:[0f,0.55f,0f],scale:[6.4f,6.4f,6.4f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_ringb] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:1.0472f,axis:[0.6f,0.8f,0f]},right_rotation:{angle:-2.0944f,axis:[0f,0f,1f]},translation:[0f,0.55f,0f],scale:[7.6f,7.6f,7.6f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_rays] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:-2.0944f,axis:[0f,0f,1f]},translation:[0f,0.55f,-1.8f],scale:[10f,10f,10f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.6f],scale:[8.2f,8.2f,8.2f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_core] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.2f],scale:[4.2f,4.2f,4.2f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_flare] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,1.5f],scale:[19f,2.3f,1f]}}"}
   - delay 20
-  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[6f,6f,6f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_ringa] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:1.0472f,axis:[1f,0f,0f]},right_rotation:{angle:4.1888f,axis:[0f,0f,1f]},translation:[0f,0.55f,0f],scale:[6.4f,6.4f,6.4f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_ringb] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:1.0472f,axis:[0.6f,0.8f,0f]},right_rotation:{angle:-4.1888f,axis:[0f,0f,1f]},translation:[0f,0.55f,0f],scale:[7.6f,7.6f,7.6f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_rays] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:-4.1888f,axis:[0f,0f,1f]},translation:[0f,0.55f,-1.8f],scale:[10f,10f,10f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.6f],scale:[7f,7f,7f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_core] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.2f],scale:[3.6f,3.6f,3.6f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_flare] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,1.5f],scale:[16f,2f,1f]}}"}
+  - delay 20
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_ringa] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:1.0472f,axis:[1f,0f,0f]},right_rotation:{angle:0f,axis:[0f,0f,1f]},translation:[0f,0.55f,0f],scale:[6.4f,6.4f,6.4f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_ringb] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:1.0472f,axis:[0.6f,0.8f,0f]},right_rotation:{angle:0f,axis:[0f,0f,1f]},translation:[0f,0.55f,0f],scale:[7.6f,7.6f,7.6f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_rays] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:0f,axis:[0f,0f,1f]},translation:[0f,0.55f,-1.8f],scale:[10f,10f,10f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.6f],scale:[8.2f,8.2f,8.2f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_core] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.2f],scale:[4.2f,4.2f,4.2f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_flare] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,1.5f],scale:[19f,2.3f,1f]}}"}
 
-# ---------- 페이즈 전환 ----------
-# 코어 exposed 애니메이션 + halo 번쩍 + 바닥 충격파
+# ---------- 주변 에너지 입자 (onTimer:4) ----------
+VFX_carrier_ambient:
+  Hidden: true
+  Skills:
+  - effect:particles{p=end_rod;a=2;hs=1.8;vs=1.8;s=0.02;y=2.5} @self
+  - effect:particles{p=electric_spark;a=3;hs=1.4;vs=1.4;s=0.25;y=2.5} @self
+  - effect:particles{p=reddust;color=#FFC85A;size=1.4;a=5;hs=2.4;vs=2.4;y=2.5} @self
+
+# ---------- 페이즈 전환: 화면 플래시 + 암전 + 광원 폭발 + 충격파 2겹 ----------
 VFX_carrier_phase:
   Hidden: true
   Skills:
   - state{mid=vfx_carrier_core;s=exposed;sp=1;li=0;lo=0} @self
-  - sound{s=entity.warden.sonic_boom;v=2;p=1.4} @self
-  - sound{s=block.beacon.power_select;v=2;p=0.8} @self
-  - effect:particlesphere{p=end_rod;a=80;r=3;s=0.15} @SelfLocation{y=2.5}
-  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[12f,12f,12f]}}"}
-  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~0.1 ~ {Tags:[vfx_carrier,vfx_carrier_shock,vfx_c_<caster.uuid>],billboard:fixed,brightness:{sky:15,block:15},view_range:3f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_shock'}},transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}"}
+  - sound{s=entity.warden.sonic_boom;v=2;p=1.3} @self
+  - sound{s=block.beacon.power_select;v=2;p=0.7} @self
+  - sound{s=block.amethyst_cluster.break;v=2;p=0.6} @self
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run title @a[distance=..48] times 0 3 16"}
+  - command{c='execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run title @a[distance=..48] title {"text":"\uE000","font":"umvfx:flash","color":"#FFE2A0"}'}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run effect give @a[distance=..48] minecraft:darkness 2 0 true"}
+  - effect:particles{p=flash;a=1;y=2.5} @self
+  - effect:particlesphere{p=end_rod;a=120;r=3.5;s=0.25} @SelfLocation{y=2.5}
+  - effect:particles{p=electric_spark;a=60;hs=2.5;vs=2.5;s=0.8;y=2.5} @self
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.6f],scale:[15f,15f,15f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_rays] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.8f],scale:[20f,20f,20f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_core] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.2f],scale:[7f,7f,7f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_flare] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,1.5f],scale:[34f,3.2f,1f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_shock0,vfx_c_<caster.uuid>],billboard:fixed,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_shock'}},transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.15f,0f],scale:[1f,1f,1f]}}"}
+  - delay 4
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_shock1,vfx_c_<caster.uuid>],billboard:fixed,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_shock'}},transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.15f,0f],scale:[1f,1f,1f]}}"}
   - delay 1
-  - command{c="execute as @e[type=item_display,tag=vfx_carrier_shock,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[18f,18f,18f]}}"}
-  - delay 6
-  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[6f,6f,6f]}}"}
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_shock0,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.15f,0f],scale:[20f,20f,20f]}}"}
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_shock1,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:16,transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.15f,0f],scale:[30f,30f,30f]}}"}
+  - delay 5
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:14,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.6f],scale:[7f,7f,7f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_rays] run data merge entity @s {start_interpolation:0,interpolation_duration:14,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.8f],scale:[10f,10f,10f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_core] run data merge entity @s {start_interpolation:0,interpolation_duration:14,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,-1.2f],scale:[3.6f,3.6f,3.6f]}}"}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_flare] run data merge entity @s {start_interpolation:0,interpolation_duration:14,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,1.5f],scale:[16f,2f,1f]}}"}
+  - delay 12
+  - command{c="kill @e[type=item_display,tag=vfx_carrier_shock0,tag=vfx_c_<caster.uuid>]"}
+  - command{c="kill @e[type=item_display,tag=vfx_carrier_shock1,tag=vfx_c_<caster.uuid>]"}
   - delay 8
-  - command{c="kill @e[type=item_display,tag=vfx_carrier_shock,tag=vfx_c_<caster.uuid>]"}
-  - delay 10
   - state{mid=vfx_carrier_core;s=idle;sp=1;li=0;lo=0} @self
 
-# ---------- 빛기둥 (대상 위치) ----------
+# ---------- 빛기둥: 바닥 예고 원(1초) → 낙하 + 충격파 ----------
 VFX_carrier_beam:
   Hidden: true
   Skills:
-  - command{c="execute positioned <target.l.x> <target.l.y> <target.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_beam,vfx_c_<caster.uuid>],billboard:vertical,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_beam'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,15f,0f],scale:[0f,30f,0f]}}"}
+  - command{c="execute positioned <target.l.x> <target.l.y> <target.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_warn,vfx_c_<caster.uuid>,vfx_t_<target.uuid>],billboard:fixed,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_warn'}},transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.06f,0f],scale:[0f,0f,0f]}}"}
+  - sound{s=block.beacon.power_select;v=1.2;p=1.8} @target
+  - delay 1
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_warn,tag=vfx_t_<target.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.06f,0f],scale:[4f,4f,4f]}}"}
+  - delay 19
+  - command{c="execute at @e[type=item_display,tag=vfx_carrier_warn,tag=vfx_t_<target.uuid>] run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_beam,vfx_c_<caster.uuid>,vfx_t_<target.uuid>],billboard:vertical,brightness:{sky:15,block:15},view_range:6f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_beam'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,16f,0f],scale:[0f,32f,1f]}}"}
+  - command{c="execute at @e[type=item_display,tag=vfx_carrier_warn,tag=vfx_t_<target.uuid>] run summon item_display ~ ~0.1 ~ {Tags:[vfx_carrier,vfx_carrier_impact,vfx_c_<caster.uuid>,vfx_t_<target.uuid>],billboard:fixed,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_shock'}},transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}"}
+  - sound{s=entity.lightning_bolt.thunder;v=1;p=1.7} @target
   - sound{s=block.beacon.activate;v=1.5;p=1.6} @target
   - delay 1
-  - command{c="execute as @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,15f,0f],scale:[2.5f,30f,2.5f]}}"}
-  - delay 30
-  - command{c="execute as @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:8,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,15f,0f],scale:[0f,30f,0f]}}"}
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_t_<target.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,16f,0f],scale:[3.2f,32f,1f]}}"}
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_impact,tag=vfx_t_<target.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[9f,9f,9f]}}"}
+  - command{c="execute at @e[type=item_display,tag=vfx_carrier_warn,tag=vfx_t_<target.uuid>] run particle minecraft:end_rod ~ ~0.5 ~ 0.4 2.5 0.4 0.06 60 force"}
+  - command{c="execute at @e[type=item_display,tag=vfx_carrier_warn,tag=vfx_t_<target.uuid>] run particle minecraft:electric_spark ~ ~0.3 ~ 1.2 0.2 1.2 0.6 40 force"}
+  - command{c="execute at @e[type=item_display,tag=vfx_carrier_warn,tag=vfx_t_<target.uuid>] run particle minecraft:flash ~ ~0.5 ~ 0 0 0 0 1 force"}
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_warn,tag=vfx_t_<target.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:8,transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.06f,0f],scale:[0f,0f,0f]}}"}
+  - delay 24
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_t_<target.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:8,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,16f,0f],scale:[0f,32f,1f]}}"}
   - delay 9
-  - command{c="kill @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_c_<caster.uuid>]"}
+  - command{c="kill @e[type=item_display,tag=vfx_t_<target.uuid>,tag=vfx_c_<caster.uuid>]"}
 
 # ---------- 정리 ----------
 VFX_carrier_cleanup:
