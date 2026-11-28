@@ -1,0 +1,68 @@
+# CARRIER 보스 연출 (참고: 마플 마인크래프트 채널 2026-10-15 생방송 1:06~1:12 보스전)
+# 필요: MythicMobs 5 + BetterModel(vfx_carrier_core) + 리소스팩 VFX_Glow (server/resourcepack/VFX_Glow)
+# 몹: /mm mobs spawn VFX_Carrier   (Mobs/vfx_carrier.yml)
+#
+#  - 코어·고리 회전: BetterModel 모델 vfx_carrier_core (애니메이션 idle / exposed)
+#  - halo(금빛 광원): 카메라를 바라보는 item_display, 보스에 태워서 따라다님, 숨쉬듯 맥동
+#  - shock(충격파): 페이즈 전환 때 바닥으로 퍼지는 링
+#  - beam(빛기둥): 대상 플레이어 위치에 떨어지는 기둥
+# halo 높이가 코어 중심과 안 맞으면 translation 의 Y(0.55f)만 일괄 수정
+
+# ---------- 소환 시 ----------
+VFX_carrier_spawn:
+  Hidden: true
+  Skills:
+  - model{mid=vfx_carrier_core;s=2.2} @self
+  - state{mid=vfx_carrier_core;s=idle;sp=1;li=0;lo=0} @self
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_halo,vfx_carrier_new],billboard:center,brightness:{sky:15,block:15},view_range:2f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_halo'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[6f,6f,6f]}}"}
+  - delay 1
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_new] run tag @s add vfx_c_<caster.uuid>"}
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_new] run ride @s mount <caster.uuid>"}
+  - command{c="tag @e[type=item_display,tag=vfx_carrier_new] remove vfx_carrier_new"}
+
+# ---------- halo 맥동 (onTimer:40) ----------
+VFX_carrier_pulse:
+  Hidden: true
+  Skills:
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[7.5f,7.5f,7.5f]}}"}
+  - delay 20
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[6f,6f,6f]}}"}
+
+# ---------- 페이즈 전환 ----------
+# 코어 exposed 애니메이션 + halo 번쩍 + 바닥 충격파
+VFX_carrier_phase:
+  Hidden: true
+  Skills:
+  - state{mid=vfx_carrier_core;s=exposed;sp=1;li=0;lo=0} @self
+  - sound{s=entity.warden.sonic_boom;v=2;p=1.4} @self
+  - sound{s=block.beacon.power_select;v=2;p=0.8} @self
+  - effect:particlesphere{p=end_rod;a=80;r=3;s=0.15} @SelfLocation{y=2.5}
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[12f,12f,12f]}}"}
+  - command{c="execute positioned <caster.l.x> <caster.l.y> <caster.l.z> run summon item_display ~ ~0.1 ~ {Tags:[vfx_carrier,vfx_carrier_shock,vfx_c_<caster.uuid>],billboard:fixed,brightness:{sky:15,block:15},view_range:3f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_shock'}},transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}"}
+  - delay 1
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_shock,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[18f,18f,18f]}}"}
+  - delay 6
+  - command{c="execute as <caster.uuid> on passengers if entity @s[tag=vfx_carrier_halo] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.55f,0f],scale:[6f,6f,6f]}}"}
+  - delay 8
+  - command{c="kill @e[type=item_display,tag=vfx_carrier_shock,tag=vfx_c_<caster.uuid>]"}
+  - delay 10
+  - state{mid=vfx_carrier_core;s=idle;sp=1;li=0;lo=0} @self
+
+# ---------- 빛기둥 (대상 위치) ----------
+VFX_carrier_beam:
+  Hidden: true
+  Skills:
+  - command{c="execute positioned <target.l.x> <target.l.y> <target.l.z> run summon item_display ~ ~ ~ {Tags:[vfx_carrier,vfx_carrier_beam,vfx_c_<caster.uuid>],billboard:vertical,brightness:{sky:15,block:15},view_range:4f,item:{id:'minecraft:paper',count:1,components:{'minecraft:item_model':'umvfx:carrier_beam'}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,15f,0f],scale:[0f,30f,0f]}}"}
+  - sound{s=block.beacon.activate;v=1.5;p=1.6} @target
+  - delay 1
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,15f,0f],scale:[2.5f,30f,2.5f]}}"}
+  - delay 30
+  - command{c="execute as @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_c_<caster.uuid>] run data merge entity @s {start_interpolation:0,interpolation_duration:8,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,15f,0f],scale:[0f,30f,0f]}}"}
+  - delay 9
+  - command{c="kill @e[type=item_display,tag=vfx_carrier_beam,tag=vfx_c_<caster.uuid>]"}
+
+# ---------- 정리 ----------
+VFX_carrier_cleanup:
+  Hidden: true
+  Skills:
+  - command{c="kill @e[type=item_display,tag=vfx_c_<caster.uuid>]"}

@@ -6,4 +6,5 @@ if exist "BetterModel\build.zip" (copy /Y "BetterModel\build.zip" "%RP%\VFX_Mode
 for %%f in ("plugins\ModelEngine\*.zip") do (copy /Y "%%f" "%RP%\VFX_Models.zip" >nul & echo Copied ModelEngine pack & goto done)
 echo Resource pack zip not found. Run "bettermodel reload" first.
 :done
+if exist "resourcepack\VFX_Glow\pack.mcmeta" (powershell -NoProfile -Command "Compress-Archive -Path 'resourcepack\VFX_Glow\*' -DestinationPath \"$env:RP\VFX_Glow.zip\" -Force" & echo Copied glow pack to resourcepacks\VFX_Glow.zip)
 pause
