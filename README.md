@@ -69,3 +69,23 @@ python3 tools/make_placeholder_models.py   # 임시 모델 → server/plugins/Be
 - 플러그인 `plugin/UmvfxCaster` (빌드 결과 `server/plugins_custom/UmvfxCaster-*.jar`, `sync_to_server.bat`가 서버로 복사): 손 뗌 감지 → `castSkill(player, skill, 충전비율)`, 차징 중 액션바 게이지와 소리, 재사용 대기
 - 아이템 지급: `/umvfx give arcane` · 설정: `plugins/UmvfxCaster/config.yml` (스킬·충전 시간·쿨다운) · `/umvfx reload`
 - 1인칭 팔 위치가 어긋나면 `tools/make_arcane_arm.py`의 `DISPLAY['firstperson_righthand']` 값만 조정
+
+## 청류검 (Tide Blade) 검술 10종
+
+푸른 물·번개 검기 10동작. 동작마다 레이어(본)를 나눠 **glow(번짐) · body(검기 본체) · core(칼날 선) · wisp 2겹(뒤따르는 잔류 줄기) · foam(물보라)** 가 시간차를 두고 휘감기고, 번개 동작은 변형 2종을 번갈아 켜서 깜빡입니다. 명령어 없이 BetterModel + MythicMobs만 사용합니다.
+
+| 스킬 | 동작 |
+|---|---|
+| `VFX_tide_crescent` | 초승달 내려베기 |
+| `VFX_tide_thunder_fan` | 번개 부채 베기 (번개 5줄기) |
+| `VFX_tide_rising_wave` | 물결 올려베기 + 발밑 회오리 |
+| `VFX_tide_pierce` | 관통 찌르기 (칼끝 차징 → 나선 줄기 → 끝 섬광) |
+| `VFX_tide_whirl` | 수평 회전베기 (회오리 2겹) |
+| `VFX_tide_storm_whirl` | 뇌운 회전베기 (기울어진 회오리 + 머리 위 번개) |
+| `VFX_tide_vortex` | 원형 소용돌이 (정면 3겹, 속도·방향 다름) |
+| `VFX_tide_low_sweep` | 하단 쓸어베기 + 물보라 |
+| `VFX_tide_thunder_drop` | 번개 내려찍기 + 바닥 충격 고리 |
+| `VFX_tide_upper` | 물보라 올려베기 (바닥에서 솟는 물보라 벽) |
+| `VFX_tide_combo` | 10동작 연속 시연 |
+
+모델은 `python3 tools/make_tide_blade.py`로 다시 생성합니다.
