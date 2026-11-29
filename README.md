@@ -25,7 +25,7 @@ jar 파일은 저장소에 포함하지 않습니다. 직접 받아서 넣으세
    - `/mm mobs spawn VFX_Dummy` (허수아비, 약 8칸 떨어져서 바라보기)
    - `/mm test cast VFX_fireball` · `VFX_thunder` · `VFX_soul_slash` · `VFX_frost_wave` · `VFX_void_orb` · `VFX_arcane_lance` · `VFX_ember_nova` · `VFX_glacial_barrage`
    - `/mm mobs spawn VFX_Carrier` (CARRIER 보스: 금 간 코어 + 회전 빛 고리 + halo, 체력 66%·33%에서 페이즈 전환(화면 플래시·충격파), 10초마다 빛기둥)
-6. CARRIER 보스는 리소스팩 **VFX_Glow_HQ**도 켜야 합니다 (`copy_resourcepack.bat`이 폴더로 복사, VFX_Models보다 위에 두기)
+6. 리소스팩은 **`UMVFX` 하나**만 켜면 됩니다. `copy_resourcepack.bat`이 BetterModel 모델 팩과 VFX_Glow(화면 플래시·1인칭 시전 팔)를 합쳐 `resourcepacks\UMVFX` 폴더로 만들고, 예전에 나눠져 있던 팩(VFX_Models*.zip, VFX_Glow*)은 `resourcepacks_old`로 옮깁니다
 7. 저장소에서 고친 파일을 이미 설치된 테스트 서버(`..\..\vfx-server`)에 반영할 때는 `server\sync_to_server.bat` 실행 후 서버 콘솔에서 `bettermodel reload`, `mm reload`
 
 BetterModel 설정(server/plugins/BetterModel/config.yml)은 저장소의 파일을 그대로 쓰세요. follow-mob-invisibility: false가 아니면 투명한 운반용 몹에 붙은 모델까지 안 보이고, 2.2.0은 indicator.progress_bar: true일 때 게임 안에서 /bettermodel reload하면 오류가 납니다.

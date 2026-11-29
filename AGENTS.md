@@ -9,7 +9,7 @@
 | 저장소 (작업 공간) | `%APPDATA%\.minecraft\umvfx` |
 | 테스트 서버 | `%APPDATA%\.minecraft\vfx-server` (Paper 1.21.4-232, MythicMobs 5.13.0, **BetterModel 2.2.0**) |
 | Java | `%LOCALAPPDATA%\Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime\java-runtime-delta\windows-x64\java-runtime-delta\bin\java.exe` (Java 21) |
-| 클라이언트 | 마인크래프트 1.21.4, 리소스팩 `VFX_Models.zip`(모델) + `VFX_Glow_HQ` 폴더(화면 플래시 글리프) 사용 중 |
+| 클라이언트 | 마인크래프트 1.21.4, 리소스팩은 **통합 팩 `UMVFX` 하나**만 사용 (BetterModel 모델 + VFX_Glow를 `server/copy_resourcepack.bat`가 합쳐서 `resourcepacks\UMVFX` 폴더로 만듦) |
 
 ## 2. 절대 규칙
 
@@ -60,7 +60,7 @@
 2. 사용자가 `server\sync_to_server.bat` 실행 → 저장소의 vfx 파일과 VFX_Glow를 서버로 복사
 3. 서버 콘솔에서 `bettermodel reload` → `mm reload`
    - 로그에서 `N of models are loaded successfully`, `Loaded N mobs / skills` 숫자가 늘었는지, 오류가 없는지 확인
-4. `server\copy_resourcepack.bat` 실행 → 클라이언트 리소스팩 갱신 → 게임에서 **F3+T**
+4. `server\copy_resourcepack.bat` 실행 → 통합 리소스팩 `UMVFX` 갱신 → 게임에서 **F3+T**. 리소스팩을 따로 더 만들지 말고 항상 이 통합 팩에 합칠 것
 5. 테스트 명령 (콘솔에서도 가능)
    - `mm mobs spawn <몹ID> 1 vfx_world,0,120,10`
    - `damage @e[type=husk,limit=1,x=0,y=120,z=10,distance=..3] 400` (페이즈 확인)

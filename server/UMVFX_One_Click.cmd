@@ -159,7 +159,7 @@ try {
     }
 
     Run-Batch (Join-Path $repo 'server\copy_resourcepack.bat')
-    Verify-Copy $pack (Join-Path $mc 'resourcepacks\VFX_Models.zip')
+    if (-not (Test-Path -LiteralPath (Join-Path $mc 'resourcepacks\UMVFX\pack.mcmeta'))) { throw 'Unified resource pack UMVFX was not built' }
     Write-Host 'Ready. In Minecraft press F3+T and use /mm test cast VFX_annihilation'
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
