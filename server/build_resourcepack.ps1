@@ -33,7 +33,8 @@ Write-Host "Built unified pack: $out"
 
 # move old split packs aside
 $old = Join-Path $mc 'resourcepacks_old'
-foreach ($name in @('VFX_Models.zip', 'VFX_Models_1.1.zip', 'VFX_Glow.zip', 'VFX_Glow_HQ', 'build.zip')) {
+$oldNames = Get-ChildItem -LiteralPath $rp | Where-Object { $_.Name -ne 'UMVFX' -and ($_.Name -like 'VFX_Models*' -or $_.Name -like 'VFX_Glow*' -or $_.Name -eq 'build.zip') } | ForEach-Object Name
+foreach ($name in $oldNames) {
     $p = Join-Path $rp $name
     if (Test-Path -LiteralPath $p) {
         New-Item -ItemType Directory -Force $old | Out-Null
