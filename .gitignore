@@ -34,3 +34,4 @@ server/plugins/BetterModel/*
 server/_unused/
 server/boot-*.txt
 plugin/*/build/
+!server/plugins_custom/*.jar
