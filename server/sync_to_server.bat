@@ -7,6 +7,7 @@ if not exist "%SRV%\plugins" (echo vfx-server not found: %SRV% & pause & exit /b
 copy /Y "plugins\MythicMobs\Skills\vfx_*.yml" "%SRV%\plugins\MythicMobs\Skills\" >nul
 copy /Y "plugins\MythicMobs\Mobs\vfx_*.yml" "%SRV%\plugins\MythicMobs\Mobs\" >nul
 copy /Y "plugins\BetterModel\models\*.bbmodel" "%SRV%\plugins\BetterModel\models\" >nul
+if exist "plugins_custom\*.jar" copy /Y "plugins_custom\*.jar" "%SRV%\plugins\" >nul
 if exist "resourcepack\VFX_Glow" robocopy "resourcepack\VFX_Glow" "%SRV%\resourcepack\VFX_Glow" /MIR /NFL /NDL /NJH /NJS >nul
 echo Synced to %SRV%
 echo Next: server console - bettermodel reload, mm reload, then run copy_resourcepack.bat

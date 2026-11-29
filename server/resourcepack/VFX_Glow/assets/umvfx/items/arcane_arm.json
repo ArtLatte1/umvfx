@@ -1,0 +1,83 @@
+{
+ "model": {
+  "type": "minecraft:condition",
+  "property": "minecraft:using_item",
+  "on_false": {
+   "type": "minecraft:model",
+   "model": "umvfx:item/arcane_arm_0"
+  },
+  "on_true": {
+   "type": "minecraft:range_dispatch",
+   "property": "minecraft:use_duration",
+   "entries": [
+    {
+     "threshold": 0,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_0"
+     }
+    },
+    {
+     "threshold": 4,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_1"
+     }
+    },
+    {
+     "threshold": 8,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_2"
+     }
+    },
+    {
+     "threshold": 12,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_3"
+     }
+    },
+    {
+     "threshold": 16,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_4"
+     }
+    },
+    {
+     "threshold": 20,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_5"
+     }
+    },
+    {
+     "threshold": 24,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_6"
+     }
+    },
+    {
+     "threshold": 28,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_7"
+     }
+    },
+    {
+     "threshold": 32,
+     "model": {
+      "type": "minecraft:model",
+      "model": "umvfx:item/arcane_arm_8"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "umvfx:item/arcane_arm_0"
+   }
+  }
+ }
+}

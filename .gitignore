@@ -33,3 +33,4 @@ server/plugins/BetterModel/*
 !server/plugins/BetterModel/config.yml
 server/_unused/
 server/boot-*.txt
+plugin/*/build/

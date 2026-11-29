@@ -61,3 +61,11 @@ python3 tools/make_placeholder_models.py   # 임시 모델 → server/plugins/Be
 4. 넓은 곳에서 `/mm test cast VFX_annihilation`을 실행하거나, 콘솔에서 `mm mobs spawn VFX_ANNIHILATION_FX 1 vfx_world,0,120,10`으로 테스트합니다. 두 경로 모두 광역 피해가 발동합니다.
 
 모델을 다시 생성하려면 numpy와 Pillow가 설치된 Python에서 `python tools/make_annihilation_model.py`를 실행합니다. 시전·발사·소멸 단계는 모델의 `cast`, `fire`, `fade` 애니메이션과 MythicMobs 스킬의 틱 간격으로 맞춥니다.
+## 1인칭 시전 팔 (UmvfxCaster 플러그인)
+
+시전 아이템을 들고 **우클릭을 누르고 있으면** 1인칭 화면에서 팔에 룬 팔찌 2개가 손목부터 감기고 손바닥 앞에 마법진이 펼쳐집니다. **손을 떼면** 충전량만큼 MythicMobs 스킬이 발동합니다.
+
+- 애니메이션은 리소스팩 아이템 모델(`VFX_Glow`의 `umvfx:arcane_arm`, 1.21.4 `use_duration` 9단계 + 회전 애니메이션 텍스처)이라 내 화면에 딱 붙어 끊김이 없습니다. 생성기 `python3 tools/make_arcane_arm.py`
+- 플러그인 `plugin/UmvfxCaster` (빌드 결과 `server/plugins_custom/UmvfxCaster-*.jar`, `sync_to_server.bat`가 서버로 복사): 손 뗌 감지 → `castSkill(player, skill, 충전비율)`, 차징 중 액션바 게이지와 소리, 재사용 대기
+- 아이템 지급: `/umvfx give arcane` · 설정: `plugins/UmvfxCaster/config.yml` (스킬·충전 시간·쿨다운) · `/umvfx reload`
+- 1인칭 팔 위치가 어긋나면 `tools/make_arcane_arm.py`의 `DISPLAY['firstperson_righthand']` 값만 조정

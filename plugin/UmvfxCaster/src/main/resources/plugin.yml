@@ -1,0 +1,14 @@
+name: UmvfxCaster
+version: 0.1.0
+main: dev.artlatte.umvfx.UmvfxCaster
+api-version: '1.21'
+depend: [MythicMobs]
+description: 우클릭 차징 시전 아이템 (1인칭 팔 마법진 애니메이션) → MythicMobs 스킬 발동
+commands:
+  umvfx:
+    description: 시전 아이템 지급 / 설정 다시 읽기
+    usage: /umvfx give <id> [player] | /umvfx reload
+    permission: umvfx.admin
+permissions:
+  umvfx.admin:
+    default: op
