@@ -1,0 +1,161 @@
+# 청류검 운반 몹: 시전자 위치(발밑 +1.1블록, 시전자가 보는 방향)에 소환 → 모델 play 재생 → 사라짐
+
+VFX_TIDE_CRESCENT:  # 초승달 내려베기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_crescent;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_crescent;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=17} @self ~onSpawn
+
+VFX_TIDE_THUNDER_FAN:  # 번개 부채 베기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_thunder_fan;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_thunder_fan;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=18} @self ~onSpawn
+
+VFX_TIDE_RISING_WAVE:  # 물결 올려베기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_rising_wave;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_rising_wave;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=19} @self ~onSpawn
+
+VFX_TIDE_PIERCE:  # 관통 찌르기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_pierce;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_pierce;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+VFX_TIDE_WHIRL:  # 수평 회전베기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_whirl;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_whirl;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+VFX_TIDE_STORM_WHIRL:  # 뇌운 회전베기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_storm_whirl;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_storm_whirl;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=22} @self ~onSpawn
+
+VFX_TIDE_VORTEX:  # 원형 소용돌이
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_vortex;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_vortex;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=22} @self ~onSpawn
+
+VFX_TIDE_LOW_SWEEP:  # 하단 쓸어베기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_low_sweep;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_low_sweep;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=18} @self ~onSpawn
+
+VFX_TIDE_THUNDER_DROP:  # 번개 내려찍기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_thunder_drop;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_thunder_drop;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=19} @self ~onSpawn
+
+VFX_TIDE_UPPER:  # 물보라 올려베기
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_tide_upper;s=2} @self ~onSpawn
+  - state{mid=vfx_tide_upper;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=19} @self ~onSpawn

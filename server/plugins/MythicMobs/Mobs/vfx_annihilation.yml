@@ -1,0 +1,14 @@
+# Fixed cast center and one-shot BetterModel animation carrier.
+VFX_ANNIHILATION_FX:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=VFX_annihilation_fx} @self ~onSpawn

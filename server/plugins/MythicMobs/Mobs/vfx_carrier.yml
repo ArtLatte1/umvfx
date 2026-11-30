@@ -1,0 +1,61 @@
+# CARRIER 보스 (스킬: Skills/vfx_carrier.yml, 모델: vfx_carrier_core·shock·beam, 리소스팩: VFX_Glow)
+# 체력 66% 미만 → 2페이즈, 33% 미만 → 3페이즈 (코어 노출·화면 플래시·암전·충격파)
+# 10초마다 주변 플레이어 위치에 빛기둥 (1초 예고 원 → 낙하)
+VFX_Carrier:
+  Type: HUSK
+  Display: '&e&lCARRIER'
+  Health: 1000   # 서버 최대 체력 상한(1024)보다 낮게
+  Damage: 0
+  BossBar:
+    Enabled: true
+    Title: '&e&lCARRIER'
+    Range: 64
+    Color: YELLOW
+    Style: SEGMENTED_10
+  Options:
+    NoAI: true
+    Invisible: true
+    Silent: true
+    MovementSpeed: 0
+    KnockbackResistance: 1
+    PreventOtherDrops: true
+    PreventSunburn: true
+    Persistent: true
+  Skills:
+  - skill{s=VFX_carrier_spawn} @self ~onSpawn
+  - setvariable{var=caster.phase;type=INTEGER;value=1} @self ~onSpawn
+  - skill{s=VFX_carrier_ambient} @self ~onTimer:4
+  - skill{s=VFX_carrier_beam} @PlayersInRadius{r=24} ~onTimer:200 ?playerwithin{d=24}
+  # 페이즈 전환: 0.5초마다 보스 자신의 체력 확인 (한 번만 실행)
+  - skill{s=VFX_carrier_to2} @self ~onTimer:10 ?variableequals{var=caster.phase;value=1} ?healthpercent{p=<66%}
+  - skill{s=VFX_carrier_to3} @self ~onTimer:10 ?variableequals{var=caster.phase;value=2} ?healthpercent{p=<33%}
+
+# 빛기둥 운반용 몹 (대상 위치에 소환 → 모델 애니메이션 재생 후 사라짐)
+VFX_CARRIER_BEAM:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=VFX_carrier_beam_fx} @self ~onSpawn
+
+# 충격파 운반용 몹
+VFX_CARRIER_SHOCK:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=VFX_carrier_shock_fx} @self ~onSpawn

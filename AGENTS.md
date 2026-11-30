@@ -1,0 +1,87 @@
+# umvfx 작업 규칙 (Codex / AI 에이전트용)
+
+마인크래프트 스킬 VFX를 **MythicMobs 5 + BetterModel**로 만드는 저장소입니다. 작업 전에 이 파일을 끝까지 읽으세요.
+
+## 1. 환경
+
+| 항목 | 값 |
+|---|---|
+| 저장소 (작업 공간) | `%APPDATA%\.minecraft\umvfx` |
+| 테스트 서버 | `%APPDATA%\.minecraft\vfx-server` (Paper 1.21.4-232, MythicMobs 5.13.0, **BetterModel 2.2.0**) |
+| Java | `%LOCALAPPDATA%\Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime\java-runtime-delta\windows-x64\java-runtime-delta\bin\java.exe` (Java 21) |
+| 클라이언트 | 마인크래프트 1.21.4, 리소스팩은 **통합 팩 `UMVFX` 하나**만 사용 (BetterModel 모델 + VFX_Glow를 `server/copy_resourcepack.bat`가 합쳐서 `resourcepacks\UMVFX` 폴더로 만듦) |
+
+## 2. 절대 규칙
+
+1. **ModelEngine을 쓰지 않습니다.** 서버는 무료 BetterModel 2.2.0입니다. ModelEngine JAR를 요구하거나 ModelEngine 문법(`blueprints/`, `meg reload`)으로 만들지 마세요. BetterModel 3.x는 Java 25용이라 이 서버에서 안 돌아갑니다.
+2. **마인크래프트 명령어로 만들지 않습니다.** MythicMobs `command{}` 메커닉, 데이터팩, `summon item_display`, `data merge` 등 바닐라 명령어로 연출하지 마세요. 연출은 아래 두 가지로만 만듭니다.
+   - **BetterModel 모델(.bbmodel)의 본과 애니메이션**: 빛, 마법진, 고리, 기둥 등 눈에 보이는 모든 것
+   - **MythicMobs 메커닉**: `model`, `state`, `tint`, `summon`(운반 몹), `remove`, `effect:particles`, `effect:particlesphere`, `sound`, `sendtitle`, `potion`, `damage`, `setvariable` 등
+3. **서버 폴더(`vfx-server`)에 직접 쓰지 않습니다.** 모든 수정은 이 저장소 안에서 하고, 사용자가 `server\sync_to_server.bat`를 실행해 서버로 복사합니다 (5장 참고).
+
+## 3. 파일 규칙
+
+- MythicMobs 파일 이름은 반드시 `vfx_*.yml`로 짓습니다. 그 외 이름은 `.gitignore`에 막혀 커밋되지 않습니다.
+  - 스킬: `server/plugins/MythicMobs/Skills/vfx_<이름>.yml`, 스킬 ID는 `VFX_<이름>_...`
+  - 몹: `server/plugins/MythicMobs/Mobs/vfx_<이름>.yml`
+- 모델: `server/plugins/BetterModel/models/vfx_<이름>.bbmodel`
+- 모델·텍스처는 손으로 만들지 말고 `tools/`의 Python 생성기로 만듭니다(재생성 가능하게). **`tools/make_carrier_model.py`를 템플릿으로 쓰세요.** 텍스처 생성(numpy/Pillow), 판(plane)·교차 광원·고리·애니메이션 키프레임 헬퍼가 다 들어 있습니다.
+- 화면 플래시 같은 폰트 글리프는 `server/resourcepack/VFX_Glow`에 넣습니다(현재 U+E000 = 화면 플래시).
+
+## 4. BetterModel 2.2.0 노하우 (이번에 실제로 확인한 것)
+
+- **카메라를 바라보는(billboard) 본 태그가 없습니다.** 문서에 있는 태그는 head, hitbox, tag, shadow뿐입니다. 빛·광원은 **세로 판 4장(0/45/90/135도 회전한 본) + 수평 판 1장**을 교차시켜 어느 각도에서든 둥글게 보이게 합니다 (`glow_ball()` 참고).
+- 텍스처 `render_mode: "emissive"`로 두면 밤에도 밝게 보입니다. 투명 PNG(알파)가 그대로 반투명으로 나옵니다.
+- 텍스처는 512px 이하로 하세요(현재 256px 사용).
+- 큐브(요소)는 32px(2블록) 안으로 만들고, 큰 크기는 **애니메이션 scale 키프레임**이나 `model{s=...}` 배율로 키웁니다.
+- `model{s=2.2}`처럼 배율을 주면 **위치도 같이 배율이 곱해집니다.** 코어 중심 높이를 18px로 둔 이유입니다(18×2.2÷16 ≈ 2.5블록).
+- 한 애니메이션 안에서 **같은 본에 animator를 두 번 만들면 앞의 것이 덮어써집니다.** 회전·위치·스케일 키프레임은 한 리스트로 합치세요.
+- 회전 애니메이션은 0.25초 간격 키프레임으로 쪼개야 180도 넘는 회전이 엉뚱한 방향으로 가지 않습니다 (`spin_track()` 참고).
+- 일회성 연출(충격파, 빛기둥 등)은 기존 프리셋처럼 **투명 운반 몹**(ARMOR_STAND, Marker, Invisible)에 모델을 붙이고 `state`로 애니메이션을 재생한 뒤 `remove{delay=..}`로 지웁니다. 예: `Mobs/vfx_carrier.yml`의 `VFX_CARRIER_BEAM`, `VFX_CARRIER_SHOCK`
+- `config.yml`의 `follow-mob-invisibility: false`가 있어야 투명 몹에 붙은 모델이 보입니다(이미 설정됨). 2.2.0은 `indicator.progress_bar: true`일 때 게임 안 `/bettermodel reload`가 오류를 냅니다(현재 false).
+
+## 5. MythicMobs 함정 (이번에 실제로 막혔던 것)
+
+- **서버 최대 체력 상한이 1024입니다.** `Health: 1500`처럼 넘기면 잘려서 퍼센트 판정이 틀어집니다. 보스는 1000 이하로 두세요.
+- 체력 조건은 **`healthpercent{p=<66%}`** 를 쓰세요. `health{h=<990}`, `health{h=0to990}`는 이 버전에서 기대대로 동작하지 않았습니다.
+- 페이즈 전환은 `~onDamaged`가 아니라 **`~onTimer:10` + 변수**로 체크해야 한 번씩만 정확히 실행됩니다.
+  ```yaml
+  - setvariable{var=caster.phase;type=INTEGER;value=1} @self ~onSpawn
+  - skill{s=VFX_x_to2} @self ~onTimer:10 ?variableequals{var=caster.phase;value=1} ?healthpercent{p=<66%}
+  ```
+  (`VFX_x_to2` 안에서 먼저 `setvariable value=2`를 하고 연출 스킬 호출)
+- 주변 플레이어 대상 스킬은 `?playerwithin{d=24}` 조건을 붙이세요. 없으면 플레이어가 없을 때도 발동합니다.
+- 화면 플래시: `sendtitle{title="&e<U+E000 글리프>";subtitle="";fadeIn=0;duration=3;fadeOut=16} @PlayersInRadius{r=48}` (글리프는 VFX_Glow 리소스팩)
+- 암전: `potion{type=DARKNESS;duration=40;level=0;hasParticles=false;hasIcon=false} @PlayersInRadius{r=48}`
+
+## 6. 서버 반영과 테스트 순서
+
+1. 저장소에서 생성기 실행 → 모델·스킬 파일 생성, 커밋
+2. 사용자가 `server\sync_to_server.bat` 실행 → 저장소의 vfx 파일과 VFX_Glow를 서버로 복사
+3. 서버 콘솔에서 `bettermodel reload` → `mm reload`
+   - 로그에서 `N of models are loaded successfully`, `Loaded N mobs / skills` 숫자가 늘었는지, 오류가 없는지 확인
+4. `server\copy_resourcepack.bat` 실행 → 통합 리소스팩 `UMVFX` 갱신 → 게임에서 **F3+T**. 리소스팩을 따로 더 만들지 말고 항상 이 통합 팩에 합칠 것
+5. 테스트 명령 (콘솔에서도 가능)
+   - `mm mobs spawn <몹ID> 1 vfx_world,0,120,10`
+   - `damage @e[type=husk,limit=1,x=0,y=120,z=10,distance=..3] 400` (페이즈 확인)
+   - `mm debug 3`으로 어떤 조건이 실패하는지 확인, 끝나면 `mm debug 0`
+   - 정리: `mm mobs killall`
+
+## 7. 참고 구현: CARRIER 보스
+
+`tools/make_carrier_model.py`, `Skills/vfx_carrier.yml`, `Mobs/vfx_carrier.yml`이 이 규칙을 모두 지킨 완성 예시입니다. 새 스킬은 이 구조를 그대로 따라 만드세요.
+- `vfx_carrier_core`: 코어 + 교차 판 광원(halo·hot·rays) + 기울어진 빛 고리 2개 + 렌즈 플레어, `idle`/`exposed` 애니메이션
+- `vfx_carrier_shock` / `vfx_carrier_beam`: 운반 몹으로 소환되는 일회성 연출 모델
+
+## 8. 다음 작업: 대규모 섬멸 마법
+
+목표 이미지: 하늘로 솟는 흰·시안 빛기둥, 높이별로 점점 작아지며 떠오르는 공중 마법진 여러 층, 빛기둥 주위를 기울어져 도는 룬 고리, 바닥의 거대한 마법진(동심원·오각별·보조 원)과 가장자리에서 솟는 빛 커튼, 떠오르는 반짝이 입자.
+
+권장 구성 (CARRIER와 같은 방식):
+- 모델 `vfx_annihilation` (생성기 `tools/make_annihilation_model.py`)
+  - 본: `ground_circle`(수평 판), `sky_circle_1~3`(수평 판, 높이별), `rune_ring_a/b`(기울인 tilt 본 → 회전 spin 본), `pillar`(세로 판 4장 교차), `curtain`(바닥 원 둘레를 따라 세로 판 여러 장)
+  - 애니메이션 `cast`(바닥 마법진 펼쳐짐 → 공중 마법진 순서대로 상승·확대 → 룬 고리 회전 시작, 약 2초), `fire`(빛기둥 낙하·확대, 약 1.5초), `fade`(전체 축소·소멸)
+- 운반 몹 `VFX_ANNIHILATION_FX`(ARMOR_STAND 마커)에 모델을 붙여 시전 위치에 소환
+- 스킬 `VFX_annihilation`: 소환 → `delay` → 화면 플래시·암전 → 범위 대미지(`damage{a=..} @EntitiesInRadius{r=..}`) → 정리
+- 텍스처는 사용자가 이미지로 줄 수 있음(투명 PNG, 512px 이하로 잘라 쓰기). 없으면 생성기에서 numpy로 그립니다.
+- 금지 사항 재확인: ModelEngine, `command{}`, 서버 폴더 직접 쓰기
