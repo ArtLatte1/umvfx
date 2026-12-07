@@ -1,5 +1,7 @@
 # UMVFX unified client resource pack
 #  - BetterModel build.zip (models, keeps its overlay pack.mcmeta) + resourcepack\VFX_Glow (flash glyph, first-person arm)
+#  - + resourcepack\UMVFX_Atmosphere (vanilla core shaders: fog haze, sky, plant sway, water ripple, warm light,
+#      Fabulous-only bloom/grade/vignette). Skip it with:  set UMVFX_NO_ATMOS=1
 #  - output: %APPDATA%\.minecraft\resourcepacks\UMVFX  (folder pack: can be refreshed while the game runs, then F3+T)
 #  - old split packs (VFX_Models*.zip, VFX_Glow*, build.zip) are moved to resourcepacks_old\ (not deleted)
 #  - if Minecraft is closed, options.txt is switched to use file/UMVFX
@@ -20,9 +22,13 @@ Expand-Archive -LiteralPath $bm -DestinationPath $tmp -Force
 if (Test-Path (Join-Path $glow 'assets')) {
     Copy-Item (Join-Path $glow 'assets') $tmp -Recurse -Force
 }
+$atmos = Join-Path $here 'resourcepack\UMVFX_Atmosphere'
+if (-not $env:UMVFX_NO_ATMOS -and (Test-Path (Join-Path $atmos 'assets'))) {
+    Copy-Item (Join-Path $atmos 'assets') $tmp -Recurse -Force
+}
 $metaPath = Join-Path $tmp 'pack.mcmeta'
 $meta = Get-Content -LiteralPath $metaPath -Raw | ConvertFrom-Json
-$meta.pack.description = 'UMVFX | BetterModel + Glow + Arcane arm | 1.21.4'
+$meta.pack.description = 'UMVFX | BetterModel + Glow + Atmosphere shaders | 1.21.4'
 [IO.File]::WriteAllText($metaPath, ($meta | ConvertTo-Json -Depth 10 -Compress), (New-Object Text.UTF8Encoding $false))
 
 New-Item -ItemType Directory -Force $rp | Out-Null

@@ -85,3 +85,12 @@
 - 스킬 `VFX_annihilation`: 소환 → `delay` → 화면 플래시·암전 → 범위 대미지(`damage{a=..} @EntitiesInRadius{r=..}`) → 정리
 - 텍스처는 사용자가 이미지로 줄 수 있음(투명 PNG, 512px 이하로 잘라 쓰기). 없으면 생성기에서 numpy로 그립니다.
 - 금지 사항 재확인: ModelEngine, `command{}`, 서버 폴더 직접 쓰기
+
+## 9. 코어 쉐이더 분위기 팩 (UMVFX_Atmosphere)
+- 위치: `server/resourcepack/UMVFX_Atmosphere/assets/minecraft/` → `build_resourcepack.ps1`가 UMVFX 팩에 합침 (별도 팩 만들지 말 것). 끄기: `set UMVFX_NO_ATMOS=1`.
+- 바닐라 1.21.4 셰이더를 덮어쓴 파일만 둔다. 원본은 `1.21.4.jar`의 `assets/minecraft/shaders`에서 꺼내 비교.
+- `include/fog.glsl`: 원거리 헤이즈. `core/terrain.vsh`: cutout 층 바이옴 초록색 정점만 바람 흔들림, translucent 층 파란 물 표면 일렁임 (GameTime 필요 → terrain을 쓰는 rendertype_*.json 5개에 GameTime 유니폼 추가).
+- `core/position.*`: 하늘 그라데이션. `core/lightmap.fsh`: 따뜻한 횃불빛 + 푸른 그림자.
+- `post_effect/transparency.json` + `post/umvfx_grade.*`: 블룸·색보정·비네팅. **그래픽 '최상(Fabulous)'에서만** 동작.
+- GLSL 전처리기 `#if`에서 실수 비교 금지 (`ALPHA_CUTOUT`은 런타임 `if`로 비교). 셰이더 오류 시 팩 로드가 실패하니 latest.log 확인.
+- 진짜 그림자·볼류메트릭·반사는 바닐라 코어 쉐이더로 불가. Iris/OptiFine 쉐이더 켜면 이 팩은 무시됨.
