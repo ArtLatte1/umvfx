@@ -1,0 +1,17 @@
+# 마나 스트림 운반 몹: 시전자 발밑(시전자가 보는 방향)에 소환 → 모델 play 재생 → 사라짐 (명령어 없음)
+
+VFX_MANA_STREAM:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_mana_stream;s=2} @self ~onSpawn
+  - state{mid=vfx_mana_stream;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=50} @self ~onSpawn

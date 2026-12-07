@@ -3,6 +3,7 @@
 형식: `- [날짜 시각] [Claude|Codex] 진행 중/완료 — 무엇 · 바뀐 파일 · 테스트 명령 · 남은 문제`
 "진행 중"인 영역은 상대가 건드리지 않습니다. 끝나면 "완료"로 바꾸고 push.
 
+- [2026-12-07 16:00] [Claude] 완료 — 마나 스트림 (Mana Stream) · `tools/make_mana_stream.py`, `vfx_mana_stream.bbmodel`, `Skills/Mobs vfx_mana.yml` · `/mm test cast VFX_mana_stream` · 광선 방향(앞=-Z) 인게임 확인 필요. 참고: Z축 세로판('yz')은 동쪽 면 UV를 뒤집어야 양쪽에서 같은 방향으로 보임 (청류검 pierce는 아직 미적용)
 - [2026-12-07 15:50] [Claude] 완료 — 쉐이더 태양 축소 (원반 44%→26%, 후광 약하게) · `tools/make_atmosphere_sun.py` → `UMVFX_Atmosphere/.../sun.png`
 - [2026-12-07 15:45] [Claude] 완료 — 전체 재적용: sync_to_server(스킬·모델·플러그인 jar·VFX_Glow) + 통합 UMVFX 팩 재빌드. 클라이언트 리소스팩은 UMVFX 하나만 사용 (구버전 팩 없음) · MagicSpells jar는 서버에 없음
 - [2026-12-07 15:35] [Claude] 완료 — 공동 작업 규칙 추가 · `AGENTS.md` 0장, `CLAUDE.md`, `WORKLOG.md`

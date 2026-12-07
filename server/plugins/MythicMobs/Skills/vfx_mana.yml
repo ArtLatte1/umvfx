@@ -1,0 +1,25 @@
+# 마나 스트림 (Mana Stream) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
+# 모델: vfx_mana_stream (tools/make_mana_stream.py), 운반 몹: Mobs/vfx_mana.yml
+# 흐름: 0~1.1초 지팡이 끝 충전(빛가루) → 1.1초 섬광 + 원뿔 광선 발사(점선 나선·룬 조각) → 앞쪽 소용돌이 고리가 남았다 흩어짐
+# 테스트: /mm test cast VFX_mana_stream   (충전 중엔 움직이지 말 것: 모델은 시전 위치에 고정)
+
+VFX_mana_stream:
+  Cooldown: 0
+  Skills:
+  - summon{type=VFX_MANA_STREAM;amount=1} @SelfLocation{fo=0;so=0;y=0}
+  - sound{s=block.beacon.power_select;v=.5;p=1.8} @self
+  - sound{s=block.amethyst_block.resonate;v=.8;p=1.6} @self
+  - effect:particles{p=enchant;a=12;hs=.5;vs=.6;s=.8;y=2.2;repeat=20;repeatInterval=1} @self
+  - effect:particles{p=end_rod;a=1;hs=.3;vs=.4;s=.02;y=2.3;repeat=10;repeatInterval=2} @self
+  - delay 10
+  - sound{s=block.amethyst_block.chime;v=1;p=1.4} @self
+  - delay 12
+  - sound{s=entity.evoker.cast_spell;v=.8;p=1.5} @self
+  - sound{s=block.beacon.activate;v=.6;p=2} @self
+  - sound{s=entity.warden.sonic_boom;v=.25;p=2} @self
+  - damage{a=4;repeat=3;repeatInterval=4} @EntitiesInCone{a=28;r=11}
+  - effect:particles{p=end_rod;a=25;hs=.6;vs=.6;s=.15;y=1.5} @Forward{f=4;lockpitch=true}
+  - effect:particles{p=electric_spark;a=30;hs=1;vs=1;s=.4;y=1.5} @Forward{f=7;lockpitch=true}
+  - effect:particles{p=end_rod;a=20;hs=1.2;vs=1.2;s=.05;y=1.5} @Forward{f=9;lockpitch=true}
+  - delay 12
+  - effect:particles{p=end_rod;a=15;hs=1.5;vs=1.5;s=.02;y=1.5} @Forward{f=7;lockpitch=true}
