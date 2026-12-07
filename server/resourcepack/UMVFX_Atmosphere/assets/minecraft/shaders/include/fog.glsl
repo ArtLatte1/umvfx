@@ -11,9 +11,12 @@ vec4 linear_fog(vec4 inColor, float vertexDistance, float fogStart, float fogEnd
     if (vertexDistance > fogStart) {
         fogValue = vertexDistance < fogEnd ? smoothstep(fogStart, fogEnd, vertexDistance) : 1.0;
     }
-    float haze = smoothstep(fogEnd * 0.12, fogEnd * 1.05, vertexDistance) * 0.18;
-    float f = 1.0 - (1.0 - fogValue) * (1.0 - haze);
-    return vec4(mix(inColor.rgb, fogColor.rgb, f * fogColor.a), inColor.a);
+    // misty aerial haze: starts close, cool blue-grey version of the horizon colour
+    float haze = smoothstep(fogEnd * 0.04, fogEnd * 0.85, vertexDistance) * 0.42;
+    float fl = dot(fogColor.rgb, vec3(0.3333));
+    vec3 hazeCol = mix(fogColor.rgb, vec3(fl) * vec3(0.93, 0.98, 1.08), 0.55);
+    vec3 c = mix(inColor.rgb, hazeCol, haze * fogColor.a);
+    return vec4(mix(c, fogColor.rgb, fogValue * fogColor.a), inColor.a);
 }
 
 float linear_fog_fade(float vertexDistance, float fogStart, float fogEnd) {

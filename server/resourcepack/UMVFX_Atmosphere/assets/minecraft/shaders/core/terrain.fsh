@@ -40,7 +40,7 @@ void main() {
     float sunset = clamp((FogColor.r - FogColor.b) * 2.5, 0.0, 1.0);
 
     vec3 sunCol   = mix(vec3(1.08, 1.03, 0.93), vec3(1.16, 0.96, 0.78), sunset);
-    vec3 shadeCol = mix(vec3(0.78, 0.84, 0.97), vec3(0.76, 0.74, 0.90), sunset);
+    vec3 shadeCol = mix(vec3(0.68, 0.76, 0.92), vec3(0.72, 0.70, 0.88), sunset);
 
     // ---- fake shadows: full sky light = sunlit, anything under a roof/tree = shadow ----
     float sunlit = smoothstep(0.90, 0.99, lightLevel.y);
@@ -52,6 +52,10 @@ void main() {
     // torches and lamps cancel the shadow
     float amt = day * (1.0 - smoothstep(0.45, 0.95, lightLevel.x) * 0.75);
     color.rgb *= mix(vec3(1.0), mix(shadeCol, sunCol, lit), amt);
+
+    // cool, slightly desaturated palette (misty forest mood)
+    float gl = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
+    color.rgb = mix(vec3(gl), color.rgb, 0.82) * vec3(0.97, 1.0, 1.04);
 
     // ---- water: wavy normal + fresnel sky reflection ----
     if (isWater > 0.5) {
