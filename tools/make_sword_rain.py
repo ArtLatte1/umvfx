@@ -1,8 +1,8 @@
-# 검우 (Sword Rain) — 지정한 지점 위 높은 하늘에 룬 마법진이 열리고, 그 지점으로 수정 검이 쏟아져 꽂힌 뒤 빛가루로 흩어짐 (약 7초)
+# 검우 (Sword Rain) — 지정한 지점 바닥과 하늘에 룬 마법진이 그려지고, 하늘 마법진에서 그 지점으로 수정 검이 쏟아져 꽂힌 뒤 빛가루로 흩어짐 (약 7초)
 # 레퍼런스: 사용자가 준 애니메이션 장면 (구성만 참고, 그림은 전부 새로 생성)
-# 레이어(본): sky_spin > sky_s0~4(하늘 12블록 위 마법진, 사라질 때 바깥부터 깎이는 단계 텍스처로 교체) · sky_glow
-#            ground_spin > ground_s0~4(바닥 표적 마법진, 같은 방식) · ground_glow
-#            sword0~9 > sword_s0~3(검 본 10개가 position 키프레임으로 3번씩 낙하 = 30자루, 꽂힌 뒤 손잡이부터 빛가루로 흩어지는 단계 교체)
+# 레이어(본): ground_spin / sky_spin > _d0~4(위쪽부터 시계방향으로 그려지는 단계) · _s0(완성) · _s1~4(바깥부터 깎여 사라지는 단계) · _glow
+#            (바닥 마법진 지름 약 19블록, 하늘 마법진 8블록 위 지름 약 24블록)
+#            sword0~9 > sword_s0~3(검 본 10개 × 3번 낙하 = 30자루, 하늘 마법진에서 나와 꽂힌 뒤 손잡이부터 빛가루로 흩어짐) · _burst(결정 조각) · _shock(바닥 충격파)
 #            big > big_s0~3(마지막 거대 검) · impact(섬광)
 # 원점 = 지정 지점(바닥). 스킬에서 @TargetLocation에 소환, model s=2 (1px = 0.125블록)
 # 출력: server/plugins/BetterModel/models/vfx_sword_rain.bbmodel  (애니메이션 play)
@@ -214,6 +214,48 @@ def erode(im, cut, mode, seed, dust=.05):
     a[..., 3] = np.maximum(a[..., 3], specks * .95)
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA')
 
+def reveal(im, f, seed):
+    """마법진이 위쪽부터 시계방향으로 그려지는 단계 (f = 0~1). 그려지는 끝은 밝은 펜 빛"""
+    a = to_arr(im).copy()
+    ang = np.mod(PHI, 2 * np.pi)
+    lim = f * 2 * np.pi
+    keep = ang <= lim
+    a[..., 3] *= keep
+    pen = keep & (ang > lim - .22) & (a[..., 3] > .05)
+    a[..., :3] = np.where(pen[..., None], np.array([1, 1, 1]), a[..., :3])
+    px, py = math.sin(lim), -math.cos(lim)
+    for rr in (.93, .76, .55):                                   # 각 고리 끝의 펜 빛
+        g = np.exp(-(((U - rr * px) ** 2 + (V - rr * py) ** 2) / .0025))
+        a[..., :3] = a[..., :3] * (1 - g[..., None]) + g[..., None]
+        a[..., 3] = np.maximum(a[..., 3], g)
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA')
+
+def shatter():
+    """칼이 부서질 때: 바깥으로 튀는 결정 조각 + 빛"""
+    m = Image.new('L', (S, S), 0); d = ImageDraw.Draw(m)
+    r = np.random.default_rng(77)
+    for _ in range(26):
+        a = r.uniform(0, 2 * math.pi); d0 = r.uniform(.25, .6); d1 = d0 + r.uniform(.12, .3)
+        w = r.uniform(.02, .05)
+        tip = (S / 2 + d1 * S / 2 * math.cos(a), S / 2 + d1 * S / 2 * math.sin(a))
+        bl = (S / 2 + d0 * S / 2 * math.cos(a + w), S / 2 + d0 * S / 2 * math.sin(a + w))
+        br = (S / 2 + d0 * S / 2 * math.cos(a - w), S / 2 + d0 * S / 2 * math.sin(a - w))
+        d.polygon([tip, bl, br], fill=255)
+    for _ in range(40):
+        a = r.uniform(0, 2 * math.pi); dd = r.uniform(.2, .95); q = (S / 2 + dd * S / 2 * math.cos(a), S / 2 + dd * S / 2 * math.sin(a))
+        d.ellipse([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5], fill=255)
+    core = np.asarray(m.resize((T, T), Image.LANCZOS), np.float32) / 255
+    glow = np.clip(np.asarray(m.filter(ImageFilter.GaussianBlur(10)).resize((T, T), Image.LANCZOS), np.float32) / 255 * 2, 0, 1)
+    R = np.hypot(U, V)
+    center = np.exp(-(R / .2) ** 2) * .9
+    a = np.clip(core + glow * .6 + center, 0, 1)
+    return img(ramp(.05 + .5 * (1 - core) * (1 - center), CRYS), a)
+
+def shock_ring():
+    R = np.hypot(U, V)
+    a = np.exp(-((R - .85) / .05) ** 2) + .35 * np.exp(-((R - .75) / .15) ** 2) * (R < .85)
+    return img(ramp(.15 + .5 * np.clip(np.abs(R - .85) / .2, 0, 1), CRYS), np.clip(a, 0, 1) * (R < 1))
+
 def composite(*ims):
     base = Image.new('RGBA', (T, T), (0, 0, 0, 0))
     for im in ims: base.alpha_composite(im)
@@ -235,35 +277,44 @@ os.makedirs(MODELS, exist_ok=True)
 m, tr = Model('vfx_sword_rain'), Track()
 O = [0, 0, 0]
 LEN = 7.0
-SKY = 96            # 하늘 마법진 높이 (px, s=2 → 12블록)
+SKY = 64            # 하늘 마법진 높이 (px, s=2 → 8블록). 검은 이 마법진에서 나옴
 AREA = 34           # 검이 꽂히는 반경 (px, s=2 → 약 4.2블록)
-OPEN = .6           # 마법진 펼쳐지는 시간
+OPEN = .6           # 마법진이 그려지는 시간
+DRAW = (0.1, .25, .45, .65, .85)   # 그려지기 단계 (각도 비율)
 DIS = 6.0           # 마법진 소멸 시작
 DSTEP = .2          # 소멸 단계 간격
 
 circle_full = composite(circle_outer(), circle_inner())
 CUTS = (None, .82, .62, .42, .2)           # 단계 0 = 원본, 이후 바깥부터 깎임
 circle_tex = [m.tex('circle_s0', circle_full)] + [m.tex(f'circle_s{k}', erode(circle_full, c, 'radial', 40 + k, dust=.06)) for k, c in enumerate(CUTS[1:], 1)]
+draw_tex = [m.tex(f'circle_d{k}', reveal(circle_full, f, 80 + k)) for k, f in enumerate(DRAW)]
 glow_t = m.tex('circle_glow', circle_glow())
 
-def magic_circle(name, y, size_scale, spin_deg, yflip=False):
+def magic_circle(name, y, size_scale, spin_deg, t_draw, yflip=False):
+    """t_draw 부터 위쪽에서 시계방향으로 그려짐 → 완성(단계0) 유지 → DIS부터 바깥부터 깎여 사라짐"""
     stages = []
+    step = OPEN / (len(DRAW) + 1)
+    for k, ti in enumerate(draw_tex):                       # 그려지는 단계
+        g = group(f'{name}_d{k}', O, [m.plane(f'{name}_d{k}', 'xz', [0, y, 0], 32, 32, ti)])
+        tr.add(g, kf('scale', 0, 0, 0, 0)); show(tr, g, t_draw + k * step + .01, t_draw + (k + 1) * step)
+        stages.append(g)
     for k, ti in enumerate(circle_tex):
         g = group(f'{name}_s{k}', O, [m.plane(f'{name}_s{k}', 'xz', [0, y, 0], 32, 32, ti)])
+        tr.add(g, kf('scale', 0, 0, 0, 0))
         if k == 0:
-            tr.add(g, kf('scale', 0, 0, 0, 0)); tr.add(g, kf('scale', OPEN, 1, 1, 1)); tr.add(g, kf('scale', DIS, 1, 1, 1)); tr.add(g, kf('scale', DIS + .01, 0, 0, 0))
+            show(tr, g, t_draw + len(DRAW) * step + .01, DIS)
         else:
-            show(tr, g, DIS + (k - 1) * DSTEP, DIS + k * DSTEP - .01)
+            show(tr, g, DIS + (k - 1) * DSTEP + .01, DIS + k * DSTEP)
         stages.append(g)
     sp = group(f'{name}_spin', O, stages)
-    spin(tr, sp, 'y', spin_deg, 0, LEN)
+    spin(tr, sp, 'y', spin_deg, t_draw + OPEN, LEN)
     tr.add(sp, kf('scale', 0, size_scale, size_scale, size_scale)); tr.add(sp, kf('scale', LEN, size_scale * 1.05, size_scale * 1.05, size_scale * 1.05))
     gl = group(f'{name}_glow', O, [m.plane(f'{name}_glow', 'xz', [0, y + (.3 if yflip else -.1), 0], 32, 32, glow_t)])
-    life(tr, gl, 0, OPEN, DIS, DIS + 3 * DSTEP, s=size_scale * 1.05, s_end=size_scale * 1.15)
+    life(tr, gl, t_draw + OPEN * .5, t_draw + OPEN, DIS, DIS + 3 * DSTEP, s=size_scale * 1.05, s_end=size_scale * 1.15)
     return sp, gl
 
-sky_spin, sky_glow = magic_circle('sky', SKY, 3.0, 22, yflip=True)
-gnd_spin, gnd_glow = magic_circle('ground', .2, 2.4, -28)
+gnd_spin, gnd_glow = magic_circle('ground', .2, 4.8, -28, .05)           # 크기 2배
+sky_spin, sky_glow = magic_circle('sky', SKY, 6.0, 22, .25, yflip=True)
 
 # 검 텍스처 (단계 0 원본 → 손잡이부터 빛가루로 흩어짐)
 sword_full = crystal('sword')
@@ -279,21 +330,26 @@ def sword_bone(name, w):
 
 # 쏟아지는 검: 본 10개 × 3번 = 30자루, 0.8~5.6초
 NB, DROPS = 10, 3
-FALL, STUCK, ST = .24, .55, .09
+FALL, STUCK, ST = .22, .5, .09
+sh_t, ring_t = m.tex('shatter', shatter()), m.tex('shock', shock_ring())
 swords = []
 for i in range(NB):
     stages = sword_bone(f'sword{i}', 6)
-    g = group(f'sword{i}', O, stages, rotation=(0, float(rng.uniform(0, 90)), 0))
+    bc = [0, 8, 0]
+    burst = group(f'sword{i}_burst', bc, [m.plane(f'sword{i}_burst_a', 'xy', bc, 20, 20, sh_t), m.plane(f'sword{i}_burst_b', 'yz', bc, 20, 20, sh_t)])
+    shock = group(f'sword{i}_shock', O, [m.plane(f'sword{i}_shock', 'xz', [0, .5, 0], 20, 20, ring_t)])
+    tr.add(burst, kf('scale', 0, 0, 0, 0)); tr.add(shock, kf('scale', 0, 0, 0, 0))
+    g = group(f'sword{i}', O, stages + [burst, shock], rotation=(0, float(rng.uniform(0, 90)), 0))
     tr.add(g, kf('position', 0, 0, SKY, 0)); tr.add(g, kf('scale', 0, 0, 0, 0))
     for st in stages: tr.add(st, kf('scale', 0, 0, 0, 0))
     for k in range(DROPS):
-        t0 = .8 + (k * NB + i) * (4.8 / (NB * DROPS)) + rng.uniform(-.05, .05)
+        t0 = 1.0 + (k * NB + i) * (4.4 / (NB * DROPS)) + rng.uniform(-.05, .05)
         while True:
             px, pz = rng.uniform(-AREA, AREA), rng.uniform(-AREA, AREA)
             if math.hypot(px, pz) < AREA: break
         sc = float(rng.uniform(.5, .68))
-        t_land = t0 + FALL; t_dis = t_land + STUCK; t_end = t_dis + 3 * ST
-        tr.add(g, kf('position', t0 - .01, px, SKY - 4, pz))
+        t_land = t0 + FALL; t_dis = t_land + STUCK; t_end = t_dis + .4
+        tr.add(g, kf('position', t0 - .01, px, SKY, pz))
         tr.add(g, kf('position', t_land, px, -3, pz))
         tr.add(g, kf('position', t_end + .02, px, -3, pz))
         tr.add(g, kf('scale', t0 - .01, 0, 0, 0)); tr.add(g, kf('scale', t0, sc, sc, sc))
@@ -301,13 +357,18 @@ for i in range(NB):
         show(tr, stages[0], t0, t_dis)
         for s_i in (1, 2, 3):
             show(tr, stages[s_i], t_dis + (s_i - 1) * ST + .01, t_dis + s_i * ST)
+        # 부서질 때: 결정 조각이 퍼지고 바닥에 작은 충격파
+        tr.add(burst, kf('scale', t_dis - .01, 0, 0, 0)); tr.add(burst, kf('scale', t_dis + .04, .7, .7, .7))
+        tr.add(burst, kf('scale', t_dis + .22, 1.5, 1.5, 1.5)); tr.add(burst, kf('scale', t_dis + .34, 0, 0, 0))
+        tr.add(shock, kf('scale', t_dis - .01, 0, 0, 0)); tr.add(shock, kf('scale', t_dis + .02, .4, 1, .4))
+        tr.add(shock, kf('scale', t_dis + .3, 1.6, 1, 1.6)); tr.add(shock, kf('scale', t_dis + .38, 0, 0, 0))
     swords.append(g)
 
 # 마지막 거대 검 (5.4초) — 같은 방식으로 흩어짐
 TB = 5.4
 big_st = sword_bone('big', 10)
 big = group('big', O, big_st)
-tr.add(big, kf('position', 0, 0, SKY + 10, 0)); tr.add(big, kf('position', TB - .01, 0, SKY + 10, 0)); tr.add(big, kf('position', TB + .25, 0, -6, 0))
+tr.add(big, kf('position', 0, 0, SKY, 0)); tr.add(big, kf('position', TB - .01, 0, SKY, 0)); tr.add(big, kf('position', TB + .25, 0, -6, 0))
 tr.add(big, kf('scale', 0, 0, 0, 0)); tr.add(big, kf('scale', TB - .01, 0, 0, 0)); tr.add(big, kf('scale', TB, 1.6, 2.4, 1.6))
 for st in big_st: tr.add(st, kf('scale', 0, 0, 0, 0))
 show(tr, big_st[0], TB, TB + 1.0)
