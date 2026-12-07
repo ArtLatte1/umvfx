@@ -3,6 +3,7 @@
 형식: `- [날짜 시각] [Claude|Codex] 진행 중/완료 — 무엇 · 바뀐 파일 · 테스트 명령 · 남은 문제`
 "진행 중"인 영역은 상대가 건드리지 않습니다. 끝나면 "완료"로 바꾸고 push.
 
+- [2026-12-08 00:40] [Claude] 완료 — 마법 7종 재제작 (비전 창·서리 파동·영혼 베기·번개 / 불꽃 폭발·빙결 연사 / 대규모 섬멸): 서클 기준 + E 마법진 + spritefx 픽셀 플립북. `tools/make_spells_v2.py`, `tools/bbm.py`, `tools/flipbook.py`, `vfx_specs/`, `Mobs/vfx_spells_v2.yml`, 스킬 7개 덮어씀. 옛 `VFX_ANNIHILATION_FX`는 빈 몹으로. AGENTS.md 12장
 - [2026-12-08 00:05] [Claude] 완료 — 외부 스킬 16개를 `.claude/skills/`에 추가 (spritefx, game-vfx, vfx-realtime, pixel-art(-sprites), pixel-art-animator, sprite-forge, blockbench-* 9개). 출처·라이선스·주의: `.claude/skills/THIRD_PARTY.md`, AGENTS.md 11장
 - [2026-12-07 23:55] [Claude] 완료 — 마법진 E 스타일 확정(픽셀 + 빛 판) · `circle_lib.e_circle/e_glow/quantize_alpha` · 1서클 캐스트, 마나 스트림, 검우, 비전 돔 마법진 교체 · AGENTS.md 10장 규칙 갱신
 - [2026-12-07 23:40] [Claude] 완료 — 1서클 투사체 재작업 (불꽃탄 `VFX_fireball`, 공허탄 `VFX_void_orb`): 화면 앞 1서클 픽셀 마법진 0.25초 → projectile{bulletType=MOB} 탄환 몹에 픽셀 모델 → 착탄 폭발. `tools/make_c1_projectiles.py`, `Mobs/vfx_c1.yml`. 픽셀 마법진 렌더러 `circle_lib.pixel_circle_image` 추가 (스타일 확정 전)

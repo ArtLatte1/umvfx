@@ -16,6 +16,8 @@ PALETTES = {
     'crystal': [(0, (1, 1, 1)), (.25, (.82, .98, 1)), (.55, (.45, .92, 1)), (.8, (.22, .72, .95)), (1, (.12, .42, .85))],
     'ember':   [(0, (1, 1, .9)), (.25, (1, .85, .5)), (.55, (1, .55, .2)), (.8, (.9, .28, .08)), (1, (.55, .1, .04))],
     'void':    [(0, (1, .95, 1)), (.25, (.88, .75, 1)), (.55, (.65, .4, 1)), (.8, (.42, .18, .85)), (1, (.22, .06, .5))],
+    'soul':    [(0, (1, 1, 1)), (.25, (.65, .97, .84)), (.55, (.18, .82, .63)), (.8, (.07, .48, .42)), (1, (.05, .18, .2))],
+    'holy':    [(0, (1, 1, 1)), (.25, (.85, .96, 1)), (.55, (.5, .83, 1)), (.8, (.23, .48, .84)), (1, (.12, .2, .44))],
 }
 
 def _ramp(t, stops):
@@ -100,6 +102,8 @@ PIXEL_PALETTES = {
     'crystal': [(255, 255, 255), (165, 240, 255), (60, 190, 235), (20, 85, 150)],
     'ember':   [(255, 250, 220), (255, 195, 90), (235, 105, 30), (120, 30, 10)],
     'void':    [(255, 240, 255), (210, 165, 255), (145, 75, 235), (55, 20, 115)],
+    'soul':    [(240, 255, 250), (150, 245, 210), (45, 205, 160), (15, 85, 80)],
+    'holy':    [(255, 255, 255), (215, 245, 255), (125, 210, 255), (40, 95, 190)],
 }
 # 3x5 룬 글자 (1 = 칠함)
 _RUNES = [
@@ -241,3 +245,38 @@ def quantize_alpha(im, grid):
     rgb = a[..., :3].reshape(grid, k, grid, k, 3)[:, 0, :, 0, :]
     a[..., :3] = np.kron(rgb, np.ones((k, k, 1), np.uint8))
     return Image.fromarray(a, 'RGBA')
+
+
+# ================= 그려짐 / 깎임 단계 (E 스타일용 공용) =================
+def _uvphi(n):
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    U = (x + .5) / n * 2 - 1; V = (y + .5) / n * 2 - 1
+    return U, V, np.arctan2(U, -V)
+
+def e_reveal(im, f, grid):
+    """위쪽부터 시계방향으로 f(0~1)만큼 그려진 마법진 + 끝에 밝은 펜 빛 (도트 유지)"""
+    a = np.asarray(im, np.float32).copy() / 255; n = a.shape[0]
+    U, V, PHI = _uvphi(n)
+    ang = np.mod(PHI, 2 * np.pi); lim = f * 2 * np.pi
+    keep = ang <= lim
+    a[..., 3] *= keep
+    pen = keep & (ang > lim - .22) & (a[..., 3] > .05)
+    a[..., :3] = np.where(pen[..., None], 1.0, a[..., :3])
+    return quantize_alpha(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA'), grid)
+
+def e_erode(im, cut, grid, seed=0, dust=.06):
+    """바깥부터 깎여 cut(남는 반지름 비율)만 남음 + 경계 바깥 빛가루 (도트 유지)"""
+    a = np.asarray(im, np.float32).copy() / 255; n = a.shape[0]
+    U, V, _ = _uvphi(n)
+    r = np.random.default_rng(seed)
+    noise = np.asarray(Image.fromarray((r.random((32, 32)) * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), np.float32) / 255
+    d = np.hypot(U, V) + (noise - .5) * .16
+    base_a = a[..., 3].copy()
+    a[..., 3] *= np.clip((cut - d) / .04, 0, 1)
+    band = (d >= cut) & (d < cut + .16)
+    k = max(1, n // grid)
+    specks = (r.random((n // k, n // k)) < dust).astype(np.float32)
+    specks = np.kron(specks, np.ones((k, k)))[:n, :n] * band * (base_a > .05)
+    a[..., :3] = np.where(specks[..., None] > 0, np.array([.9, 1, 1]), a[..., :3])
+    a[..., 3] = np.maximum(a[..., 3], specks * .95)
+    return quantize_alpha(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA'), grid)

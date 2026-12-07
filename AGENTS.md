@@ -148,3 +148,10 @@
 - VFX·픽셀아트·블록벤치 관련 외부 스킬을 `.claude/skills/`에 넣어 둠. 목록·출처·주의사항은 `.claude/skills/THIRD_PARTY.md`.
 - 스킬 내용이 이 문서 규칙과 충돌하면 **이 문서가 우선**.
 - sprite-forge의 유료 외부 API·`curl | bash` 설치는 사용자 허락 없이 사용 금지.
+
+## 12. 픽셀 프레임 애니메이션 (플립북)
+- 폭발·번개·베기·스파크처럼 형태가 프레임마다 바뀌는 효과는 **spritefx** 사양(`vfx_specs/<이름>.json`)으로 만들고 `tools/flipbook.py`로 본마다 한 프레임씩 붙여 scale 키프레임으로 차례로 켭니다 (애니메이션 텍스처는 재생 시작 시점이 안 맞아서 쓰지 않음).
+- 사양은 `.claude/skills/spritefx/examples/`의 검증된 예제를 바탕으로 색(ramp)만 바꾸는 게 기본. 빌드: `python3 tools/<생성기>.py` 가 자동으로 spritefx를 돌림 (캐시 `build/fx/`, 커밋 안 함).
+- 프레임은 효과당 6~12장으로 추립니다 (`flipbook.pick`). 맨 앞 어두운 대비 프레임은 3D에서 검은 원반처럼 보여서 자동으로 뺌.
+- 공용 빌더: `tools/bbm.py` (Model·group·kf·Track·life·spin·show·tri·plane_fwd·finish). 새 생성기는 이걸 import.
+- 참고 구현: `tools/make_spells_v2.py` (2서클 비전 창·서리 파동·영혼 베기·번개, 3서클 불꽃 폭발·빙결 연사, 5서클 대규모 섬멸).

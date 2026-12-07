@@ -37,3 +37,4 @@ plugin/*/build/
 !server/plugins_custom/*.jar
 
 __pycache__/
+build/

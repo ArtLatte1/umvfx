@@ -1,32 +1,35 @@
-# /mm test cast VFX_annihilation
-VFX_annihilation:
-  Cooldown: 8
-  Skills:
-  - summon{type=VFX_ANNIHILATION_FX;amount=1} @SelfLocation
+# 5서클 · 광역 섬멸 · 대규모 섬멸 (Annihilation)
+# 모델: vfx_c5_annihilation (빛기둥 = vfx_specs/c5_holy_beam.json 세로로 돌림, 폭발 = vfx_specs/c5_holy_blast.json)
+# 흐름 (6.5초): 바닥 5서클 마법진이 그려짐(지름 20블록) → 하늘 마법진 3층 상승 → 룬 고리·빛가루 → 3.0초 빛기둥
+#               → 3.2초 화면 섬광·암전 + 대폭발(반경 10블록 피해 55) → 5.0초부터 바깥부터 깎이며 소멸
+# 테스트: /mm test cast VFX_annihilation   (주변 10블록 안의 플레이어 제외 모두 피해)
 
-VFX_annihilation_fx:
-  Hidden: true
+VFX_annihilation:
+  Cooldown: 60
   Skills:
-  - model{mid=vfx_annihilation;s=4} @self
-  - state{mid=vfx_annihilation;s=cast;sp=1;li=0;lo=0} @self
-  - sound{s=block.beacon.activate;v=3;p=0.65} @self
+  - summon{type=VFX_C5_ANNIHILATION;amount=1} @SelfLocation{fo=0;so=0;y=0}
+
+# 운반 몹(시전 위치)이 실행
+VFX_annihilation_zone:
+  Skills:
+  - sound{s=block.beacon.activate;v=2;p=.7} @self
+  - sound{s=block.enchantment_table.use;v=2;p=.8} @self
   - delay 20
-  - sound{s=block.amethyst_block.chime;v=3;p=1.2} @self
-  - effect:particles{p=end_rod;a=22;hs=4;vs=1.2;s=0.07;y=0.7} @self
+  - sound{s=block.amethyst_block.resonate;v=2;p=.9} @self
+  - effect:particles{p=end_rod;a=4;hs=6;vs=.3;s=.03;y=.4;repeat=20;repeatInterval=2} @self
   - delay 20
-  - state{mid=vfx_annihilation;s=cast;remove=true} @self
-  - state{mid=vfx_annihilation;s=fire;sp=1;li=0;lo=0} @self
-  - delay 3
-  - sendtitle{title="&e";subtitle="";fadeIn=0;duration=3;fadeOut=16} @PlayersInRadius{r=48} ?playerwithin{d=24}
-  - potion{type=DARKNESS;duration=40;level=0;hasParticles=false;hasIcon=false} @PlayersInRadius{r=48} ?playerwithin{d=24}
-  - sound{s=entity.warden.sonic_boom;v=4;p=0.85} @self
-  - sound{s=entity.lightning_bolt.thunder;v=2;p=1.3} @self
-  - effect:particlesphere{p=end_rod;a=80;r=4;s=0.18} @SelfLocation{y=1.3}
-  - effect:particles{p=electric_spark;a=48;hs=5.5;vs=0.9;s=0.35;y=0.7} @self
-  - damage{a=40} @EntitiesInRadius{r=24;ignore=players,animals}
-  - delay 12
-  - effect:particles{p=end_rod;a=32;hs=3;vs=4.5;s=0.08;y=9} @self
-  - delay 15
-  - state{mid=vfx_annihilation;s=fire;remove=true} @self
-  - state{mid=vfx_annihilation;s=fade;sp=1;li=0;lo=0} @self
-  - remove{delay=18} @self
+  - sound{s=block.respawn_anchor.charge;v=2;p=.8} @self
+  - delay 20
+  - sound{s=block.beacon.power_select;v=2;p=1.2} @self
+  - sound{s=entity.warden.sonic_charge;v=1.5;p=1.4} @self
+  - delay 4
+  - sendtitle{title="&e";subtitle="";fadeIn=0;duration=3;fadeOut=14} @PlayersInRadius{r=48}
+  - potion{type=DARKNESS;duration=40;level=0;hasParticles=false;hasIcon=false} @PlayersInRadius{r=48}
+  - sound{s=entity.warden.sonic_boom;v=3;p=.85} @self
+  - sound{s=entity.lightning_bolt.thunder;v=2;p=1.2} @self
+  - sound{s=entity.generic.explode;v=2;p=.7} @self
+  - damage{a=55} @EntitiesInRadius{r=10;ignore=players}
+  - effect:particles{p=end_rod;a=60;hs=5;vs=3;s=.15;y=1} @self
+  - delay 36
+  - sound{s=block.amethyst_block.chime;v=2;p=.8} @self
+  - sound{s=block.beacon.deactivate;v=2;p=.8} @self
