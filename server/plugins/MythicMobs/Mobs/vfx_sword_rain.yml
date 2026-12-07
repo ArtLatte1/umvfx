@@ -1,0 +1,17 @@
+# 검우 운반 몹: 시전자 발밑에 소환 → 모델 play 재생 → 사라짐 (명령어 없음)
+
+VFX_SWORD_RAIN:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_sword_rain;s=2} @self ~onSpawn
+  - state{mid=vfx_sword_rain;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=66} @self ~onSpawn
