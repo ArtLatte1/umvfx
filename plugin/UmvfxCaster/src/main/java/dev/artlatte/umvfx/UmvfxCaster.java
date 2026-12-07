@@ -61,6 +61,9 @@ public final class UmvfxCaster extends JavaPlugin implements Listener {
 
     private void loadCasters() {
         reloadConfig();
+        // 예전 config.yml 에 없는 새 항목(item-skills 등)은 jar 기본값에서 채워 넣고 저장
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         casters.clear();
         ConfigurationSection root = getConfig().getConfigurationSection("casters");
         if (root == null) return;
