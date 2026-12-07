@@ -143,3 +143,8 @@
 - 5서클: annihilation (대규모 섬멸, 8장)
 - 서클 외: tide(청류검 = 검술), carrier(보스)
 - Codex 작업물(Ember Requiem, 별무리 마법, Prism Greatsword 등)은 Codex가 이 기준으로 분류해 `vfx_circles.yml`에 추가하세요.
+
+## 11. 외부 스킬 (`.claude/skills/`)
+- VFX·픽셀아트·블록벤치 관련 외부 스킬을 `.claude/skills/`에 넣어 둠. 목록·출처·주의사항은 `.claude/skills/THIRD_PARTY.md`.
+- 스킬 내용이 이 문서 규칙과 충돌하면 **이 문서가 우선**.
+- sprite-forge의 유료 외부 API·`curl | bash` 설치는 사용자 허락 없이 사용 금지.
