@@ -1,6 +1,7 @@
 # 검우 (Sword Rain) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
 # 모델: vfx_sword_rain (tools/make_sword_rain.py), 운반 몹: Mobs/vfx_sword_rain.yml
-# 흐름: 바라보는 지점 8블록 위 하늘에 룬 마법진 → 0.4~2.4초 수정 검 64자루가 그 지점으로 수직 낙하 → 2.35초 거대 검 → 3.4초 소멸
+# 흐름 (약 7초): 바라보는 지점 12블록 위 하늘 + 바닥에 룬 마법진 → 0.8~5.6초 수정 검 30자루가 반경 4블록에 꽂혔다가 빛가루로 흩어짐
+#               → 5.4초 거대 검 → 6.0초부터 마법진이 바깥부터 깎이며 빛가루를 남기고 사라짐
 # 테스트: 땅을 바라보고 /mm test cast VFX_sword_rain
 
 VFX_sword_rain:
@@ -10,18 +11,22 @@ VFX_sword_rain:
   - sound{s=block.beacon.activate;v=.7;p=1.4} @self
   - sound{s=block.amethyst_block.resonate;v=1;p=.8} @self
 
-# 운반 몹(지정 지점)이 실행: 지점 반경 2.5블록에 낙하 피해와 효과
+# 운반 몹(지정 지점)이 실행: 반경 5블록 낙하 피해·효과 (파티클은 과하지 않게)
 VFX_sword_rain_zone:
   Skills:
-  - effect:particles{p=enchant;a=60;hs=2;vs=.3;s=1;y=7.5} @self
+  - effect:particles{p=enchant;a=50;hs=3;vs=.3;s=1;y=11.5} @self
+  - delay 20
+  - sound{s=item.trident.throw;v=.7;p=1.7;repeat=15;repeatInterval=6} @self
+  - sound{s=block.amethyst_block.step;v=.9;p=1.6;repeat=15;repeatInterval=6} @self
+  - damage{a=2;repeat=15;repeatInterval=6} @EntitiesInRadius{r=5}
+  - effect:particles{p=end_rod;a=3;hs=3.5;vs=.3;s=.03;y=.3;repeat=15;repeatInterval=6} @self
+  - delay 93
+  - sound{s=entity.generic.explode;v=.5;p=1.7} @self
+  - sound{s=block.amethyst_block.break;v=1;p=.8} @self
+  - damage{a=8} @EntitiesInRadius{r=5}
+  - effect:particles{p=end_rod;a=25;hs=1.2;vs=1.2;s=.12;y=.6} @self
+  - delay 12
+  - sound{s=block.amethyst_block.chime;v=.8;p=1.2} @self
   - delay 8
-  - sound{s=item.trident.throw;v=.9;p=1.7;repeat=19;repeatInterval=2} @self
-  - sound{s=block.amethyst_block.break;v=.8;p=1.5;repeat=9;repeatInterval=4} @self
-  - damage{a=1.5;repeat=9;repeatInterval=4} @EntitiesInRadius{r=2.5}
-  - effect:particles{p=end_rod;a=6;hs=1.8;vs=.2;s=.06;y=.2;repeat=19;repeatInterval=2} @self
-  - effect:particles{p=electric_spark;a=8;hs=1.8;vs=.1;s=.3;y=.1;repeat=19;repeatInterval=2} @self
-  - delay 39
-  - sound{s=entity.generic.explode;v=.6;p=1.6} @self
-  - sound{s=block.glass.break;v=1;p=.7} @self
-  - damage{a=8} @EntitiesInRadius{r=3}
-  - effect:particles{p=end_rod;a=50;hs=1.5;vs=1.5;s=.2;y=.5} @self
+  - sound{s=block.beacon.deactivate;v=.6;p=1.5} @self
+  - effect:particles{p=end_rod;a=20;hs=4;vs=.2;s=.02;y=.3} @self

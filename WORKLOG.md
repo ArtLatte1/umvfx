@@ -3,6 +3,7 @@
 형식: `- [날짜 시각] [Claude|Codex] 진행 중/완료 — 무엇 · 바뀐 파일 · 테스트 명령 · 남은 문제`
 "진행 중"인 영역은 상대가 건드리지 않습니다. 끝나면 "완료"로 바꾸고 push.
 
+- [2026-12-07 22:50] [Claude] 완료 — 검우 수정: 반경 2배(약 4블록), 하늘 마법진 12블록, 검 30자루(갸름하게), 꽂힌 뒤 손잡이부터 빛가루로 흩어짐, 시전 약 7초, 마법진은 바깥부터 깎이는 단계 텍스처로 소멸 (BetterModel은 투명도 키프레임이 없어 단계 텍스처 교체 방식)
 - [2026-12-07 22:30] [Claude] 완료 — 사용자 피드백으로 재작업. 마나 스트림: 앞으로 뻗어 나가는 광선 + 머리(position) + 지나갈 때 열리는 룬 마법진 5개 + 발사 마법진. 검우: @TargetLocation 지점 위 하늘 마법진에서 검 64자루 수직 낙하(본 16개 재사용) + 거대 검, 피해는 운반 몹이 지점 기준으로 (`VFX_sword_rain_zone`)
 - [2026-12-07 21:55] [Claude] 완료 — 검우 (Sword Rain) · `tools/make_sword_rain.py`, `vfx_sword_rain.bbmodel`, `Skills/Mobs vfx_sword_rain.yml` · `/mm test cast VFX_sword_rain` · 검 낙하는 기울인 본 안에서 position 키프레임(로컬 Y)으로 처리, 인게임 방향 확인 필요
 - [2026-12-07 21:30] [Claude] 완료 — MagicSpells 4.0-Beta-17 jar를 Modrinth에서 받아 `vfx-server/plugins`에 넣음 (해시 확인). 서버 재시작 필요

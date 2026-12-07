@@ -15,4 +15,4 @@ VFX_SWORD_RAIN:
   - model{mid=vfx_sword_rain;s=2} @self ~onSpawn
   - state{mid=vfx_sword_rain;s=play;sp=1;li=0;lo=0} @self ~onSpawn
   - skill{s=VFX_sword_rain_zone} @self ~onSpawn
-  - remove{delay=70} @self ~onSpawn
+  - remove{delay=142} @self ~onSpawn
