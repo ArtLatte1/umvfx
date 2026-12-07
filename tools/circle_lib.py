@@ -90,3 +90,122 @@ if __name__ == '__main__':                                    # 미리보기: py
     sheet = Image.new('RGBA', (T * 5, T), (20, 24, 34, 255))
     for i in range(5): sheet.alpha_composite(circle_image(i + 1), (i * T, 0))
     sheet.save(sys.argv[1] if len(sys.argv) > 1 else 'circles_preview.png')
+
+
+# ================= 픽셀 스타일 마법진 =================
+# 작은 격자(grid)에 안티앨리어싱 없이 1픽셀 선으로 그리고 정수배로 확대 → 마인크래프트 텍스처처럼 또렷한 도트
+# 색: 고리 = 흰색, 룬·별 = 밝은색, 바깥 1픽셀 어두운 테두리(반투명) — 빛 번짐 대신 도트 외곽선
+PIXEL_PALETTES = {
+    'arcane':  [(255, 255, 255), (150, 215, 255), (70, 140, 250), (25, 55, 160)],
+    'crystal': [(255, 255, 255), (165, 240, 255), (60, 190, 235), (20, 85, 150)],
+    'ember':   [(255, 250, 220), (255, 195, 90), (235, 105, 30), (120, 30, 10)],
+    'void':    [(255, 240, 255), (210, 165, 255), (145, 75, 235), (55, 20, 115)],
+}
+# 3x5 룬 글자 (1 = 칠함)
+_RUNES = [
+    ["111", "100", "110", "100", "111"], ["101", "101", "111", "001", "001"], ["010", "111", "010", "010", "010"],
+    ["110", "101", "110", "101", "110"], ["111", "001", "010", "100", "111"], ["101", "010", "101", "010", "101"],
+    ["100", "110", "101", "110", "100"], ["011", "100", "010", "001", "110"], ["111", "101", "101", "101", "111"],
+    ["010", "101", "111", "101", "010"], ["001", "011", "101", "011", "001"], ["110", "010", "011", "010", "110"],
+]
+RING, DETAIL = 2, 1
+
+def _px_ring(g, c, r):
+    """1픽셀 두께 원 (8방향 연결)"""
+    n = int(2 * math.pi * r * 3)
+    for i in range(n):
+        a = i / n * 2 * math.pi
+        x, y = int(math.floor(c + r * math.sin(a))), int(math.floor(c - r * math.cos(a)))
+        if 0 <= y < g.shape[0] and 0 <= x < g.shape[1]: g[y, x] = RING
+
+def _px_line(g, p0, p1, v=DETAIL):
+    (x0, y0), (x1, y1) = [(int(math.floor(a)), int(math.floor(b))) for a, b in (p0, p1)]
+    dx, dy = abs(x1 - x0), -abs(y1 - y0); sx = 1 if x0 < x1 else -1; sy = 1 if y0 < y1 else -1; err = dx + dy
+    while True:
+        if 0 <= y0 < g.shape[0] and 0 <= x0 < g.shape[1] and g[y0, x0] == 0: g[y0, x0] = v
+        if x0 == x1 and y0 == y1: break
+        e2 = 2 * err
+        if e2 >= dy: err += dy; x0 += sx
+        if e2 <= dx: err += dx; y0 += sy
+
+def _px_P(c, r, a): return (c + r * math.sin(a), c - r * math.cos(a))
+
+def _px_runes(g, c, r, pitch, rng):
+    """룬 글자를 원 둘레에 pitch 픽셀 간격으로 배치 (접선 방향으로 돌려서 픽셀에 맞춤)"""
+    n = max(6, int(2 * math.pi * r / pitch))
+    for i in range(n):
+        a = i / n * 2 * math.pi
+        glyph = _RUNES[rng.integers(len(_RUNES))]
+        ca, sa = math.cos(a), math.sin(a)
+        cx, cy = c + r * math.sin(a), c - r * math.cos(a)
+        for gy, row in enumerate(glyph):
+            for gx, ch in enumerate(row):
+                if ch != '1': continue
+                lx, ly = gx - 1, gy - 2
+                px = cx + lx * ca - ly * sa; py = cy + lx * sa + ly * ca
+                xi, yi = int(math.floor(px)), int(math.floor(py))
+                if 0 <= yi < g.shape[0] and 0 <= xi < g.shape[1] and g[yi, xi] == 0: g[yi, xi] = DETAIL
+
+def _px_dots(g, c, r, pitch):
+    n = max(8, int(2 * math.pi * r / pitch))
+    for i in range(n):
+        x, y = _px_P(c, r, i / n * 2 * math.pi)
+        xi, yi = int(math.floor(x)), int(math.floor(y))
+        if 0 <= yi < g.shape[0] and 0 <= xi < g.shape[1]: g[yi, xi] = DETAIL
+
+def _px_star(g, c, r, k, rot=0.0):
+    m = 3 if k == 6 else 5; step = 2 * math.pi / 3 if k == 6 else 4 * math.pi / 5
+    for j in range(2 if k == 6 else 1):
+        pts = [_px_P(c, r, rot + j * math.pi / 3 + i * step) for i in range(m)]
+        for i in range(m): _px_line(g, pts[i], pts[(i + 1) % m])
+
+def pixel_circle_mask(tier, grid=64, seed=0):
+    """grid x grid 배열 (0 빈칸 · 1 룬/별 · 2 고리). 작은 격자(<=40)는 룬 대신 점선"""
+    rng = np.random.default_rng(seed + tier * 101)
+    g = np.zeros((grid, grid), np.uint8); c = grid / 2; R = grid / 2 - 1.5
+    small = grid <= 40
+    band = (lambda r: _px_dots(g, c, r, 3)) if small else (lambda r: _px_runes(g, c, r, 7, rng))
+    tier = max(1, min(5, int(tier)))
+    if tier == 1:
+        _px_ring(g, c, R); band(R - 4.5 if not small else R - 2.5); _px_ring(g, c, R - 9 if not small else R - 5)
+    elif tier == 2:
+        _px_ring(g, c, R); band(R - 4.5 if not small else R - 2.5); _px_ring(g, c, R - 9 if not small else R - 5)
+        _px_ring(g, c, R * .42); _px_ring(g, c, R * .16)
+    elif tier == 3:
+        _px_ring(g, c, R); band(R - 4.5 if not small else R - 2.5); _px_ring(g, c, R - 9 if not small else R - 5)
+        _px_star(g, c, R * .62, 6); _px_ring(g, c, R * .62); _px_ring(g, c, R * .22)
+    elif tier == 4:
+        _px_ring(g, c, R); band(R - 4.5 if not small else R - 2.5); _px_ring(g, c, R - 9 if not small else R - 5)
+        if not small:
+            band(R - 13.5); _px_ring(g, c, R - 18)
+            _px_star(g, c, R - 18, 6); _px_ring(g, c, R * .26); _px_dots(g, c, R * .34, 2)
+        else:
+            _px_star(g, c, R * .6, 6); _px_ring(g, c, R * .6); _px_ring(g, c, R * .2)
+    else:
+        for k in range(8):
+            a = k * math.pi / 4; _px_line(g, _px_P(c, R + 1.2, a), _px_P(c, R - 3, a), RING)
+        _px_ring(g, c, R - 2); band(R - 6.5 if not small else R - 4.5); _px_ring(g, c, R - 11 if not small else R - 7)
+        if not small:
+            band(R - 15.5); _px_ring(g, c, R - 20)
+            _px_star(g, c, R - 20, 6); _px_star(g, c, R - 20, 6, math.pi / 6)
+            _px_ring(g, c, R * .22); _px_dots(g, c, R * .30, 2)
+        else:
+            _px_star(g, c, R * .55, 6); _px_ring(g, c, R * .55); _px_ring(g, c, R * .18)
+    return g
+
+def _dilate(m):
+    o = m.copy(); o[1:] |= m[:-1]; o[:-1] |= m[1:]; o[:, 1:] |= m[:, :-1]; o[:, :-1] |= m[:, 1:]
+    return o
+
+def pixel_circle_image(tier, grid=64, seed=0, palette='arcane', out=256, outline=True):
+    """픽셀 마법진 RGBA (out x out, 최근접 확대). outline = 바깥 1픽셀 어두운 테두리"""
+    m = pixel_circle_mask(tier, grid, seed)
+    pal = PIXEL_PALETTES[palette]
+    im = np.zeros((grid, grid, 4), np.uint8)
+    lines = m > 0
+    if outline:
+        halo = _dilate(lines) & ~lines
+        im[halo] = (*pal[3], 150)
+    im[m == DETAIL] = (*pal[1], 255)
+    im[m == RING] = (*pal[0], 255)
+    return Image.fromarray(im, 'RGBA').resize((out, out), Image.NEAREST)
