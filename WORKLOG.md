@@ -1,0 +1,10 @@
+# 작업 기록 (Claude · ChatGPT/Codex 공용, 맨 위가 최신)
+
+형식: `- [날짜 시각] [Claude|Codex] 진행 중/완료 — 무엇 · 바뀐 파일 · 테스트 명령 · 남은 문제`
+"진행 중"인 영역은 상대가 건드리지 않습니다. 끝나면 "완료"로 바꾸고 push.
+
+- [2026-12-07 15:35] [Claude] 완료 — 공동 작업 규칙 추가 · `AGENTS.md` 0장, `CLAUDE.md`, `WORKLOG.md`
+- [2026-12-07 15:15] [Claude] 완료 — 비전 돔 (Arcane Dome) · `tools/make_arcane_dome.py`, `vfx_arcane_dome.bbmodel`, `Skills/Mobs vfx_arcane.yml` · `/mm test cast VFX_arcane_dome` · 크기·밝기 인게임 확인 필요
+- [2026-12-07 15:00] [Claude] 완료 — 코어 쉐이더 분위기 팩 · `server/resourcepack/UMVFX_Atmosphere/`, `build_resourcepack.ps1` · F3+T, 그래픽 '최상!' · 스크린샷 보고 조정 예정
+- [2026-12-07] [Codex] 확인 필요 — Prism Greatsword / KeeperVault / astral-magic 작업이 PC에 **커밋 안 된 상태**로 있음 (`plugin/PrismCombat`, `plugin/KeeperVault`, `vfx_prism_combat.yml` 등). 이어서 할 때 커밋·push 해 주세요.
+- [2026-12-07] [Codex] 완료 — Ember Requiem, Polish Ember Requiem + MagicSpells, Prism Greatsword 콤보 (PC 로컬 커밋, 아직 push 안 됨)

@@ -1,6 +1,25 @@
-# umvfx 작업 규칙 (Codex / AI 에이전트용)
+# umvfx 작업 규칙 (Claude · ChatGPT/Codex 공용)
 
 마인크래프트 스킬 VFX를 **MythicMobs 5 + BetterModel**로 만드는 저장소입니다. 작업 전에 이 파일을 끝까지 읽으세요.
+
+## 0. 공동 작업 규칙 (Claude + ChatGPT/Codex가 같은 저장소를 씀)
+
+이 파일(`AGENTS.md`)이 **두 AI가 함께 보는 단 하나의 규칙서**입니다. Claude는 `CLAUDE.md` → 이 파일, Codex는 이 파일을 바로 읽습니다. 규칙을 바꾸면 여기만 고치세요.
+
+**작업 시작 전**
+1. `git pull --rebase origin add-carrier-boss`로 상대가 올린 것부터 받습니다. 작업 중 파일이 있으면 `git stash -u` → pull → `git stash pop`.
+2. `WORKLOG.md` 맨 위 항목을 읽어 상대가 무엇을 하는 중인지 확인합니다. **"진행 중"인 영역의 파일은 건드리지 않습니다.**
+3. 시작하는 작업을 `WORKLOG.md` 맨 위에 `진행 중`으로 한 줄 적습니다.
+
+**작업 끝날 때**
+1. 바로 커밋하고 **반드시 push**합니다. 로컬에만 커밋을 남겨 두지 않습니다 (서로 rebase 충돌이 나는 가장 큰 원인).
+2. `WORKLOG.md`의 내 항목을 `완료`로 바꾸고, 바뀐 파일·테스트 명령·남은 문제를 짧게 적습니다.
+3. 커밋 메시지 끝에 누가 했는지 표시: Claude는 `Co-Authored-By: Claude ...`, Codex는 `Co-Authored-By: Codex`.
+
+**충돌 피하기**
+- 스킬마다 파일을 따로 씁니다: `vfx_<스킬>.yml`, `vfx_<스킬>.bbmodel`, `tools/make_<스킬>.py`. 남의 스킬 파일은 요청 없이 고치지 않습니다.
+- 여럿이 같이 고치는 공용 파일: `AGENTS.md`, `README.md`, `WORKLOG.md`, `server/sync_to_server.bat`, `server/build_resourcepack.ps1`, `.gitignore`. 이 파일들은 **자기 줄/섹션만 추가**하고 남의 줄을 지우거나 고쳐 쓰지 않습니다. 충돌 나면 양쪽 내용을 모두 남깁니다.
+- 리소스팩은 통합 `UMVFX` 하나. `resourcepack/VFX_Glow`(글리프·아이템·사운드)와 `resourcepack/UMVFX_Atmosphere`(코어 쉐이더)는 `build_resourcepack.ps1`가 합칩니다. 새 팩 폴더를 따로 만들지 않습니다.
 
 ## 1. 환경
 
