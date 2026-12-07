@@ -1,0 +1,17 @@
+# 비전 돔 운반 몹: 시전자 앞 바닥에 소환 → 모델 play 재생 → 사라짐 (명령어 없음)
+
+VFX_ARCANE_DOME:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - model{mid=vfx_arcane_dome;s=2.5} @self ~onSpawn
+  - state{mid=vfx_arcane_dome;s=play;sp=1;li=0;lo=0} @self ~onSpawn
+  - remove{delay=37} @self ~onSpawn
