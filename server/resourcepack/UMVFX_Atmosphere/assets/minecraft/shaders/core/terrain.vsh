@@ -39,7 +39,7 @@ void main() {
     // cutout layer (grass, flowers, ferns, crops, vines): biome-tinted green → gentle wind
     if (ALPHA_CUTOUT < 0.3 && c.g > c.r * 1.04 && c.g > c.b * 1.08) {
         float gust = 0.6 + 0.4 * sin(t * 0.35 + ph * 0.5);
-        float sway = (sin(t * 2.1 + ph) * 0.040 + sin(t * 4.7 + ph2) * 0.012) * gust;
+        float sway = (sin(t * 2.1 + ph) * 0.025 + sin(t * 4.7 + ph2) * 0.006) * gust;
         pos.x += sway;
         pos.z += sway * 0.55;
     }
@@ -47,7 +47,7 @@ void main() {
     // translucent layer: biome-tinted water surface (height 14/16) → slow ripple
     float fy = fract(Position.y);
     if (fy > 0.84 && fy < 0.95 && c.b > c.r * 1.25 && c.b > c.g * 1.05) {
-        pos.y += sin(t * 1.6 + ph) * 0.018 + sin(t * 2.7 + ph2) * 0.010 - 0.02;
+        pos.y += sin(t * 1.2 + ph) * 0.012 + sin(t * 2.0 + ph2) * 0.006 - 0.015;
     }
 #endif
 

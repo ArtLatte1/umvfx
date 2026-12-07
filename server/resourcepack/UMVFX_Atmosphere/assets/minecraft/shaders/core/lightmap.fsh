@@ -39,7 +39,7 @@ void main() {
 
     // warm candle/torch tone
     vec3 warm = block_brightness * vec3(1.06, 0.84, 0.58);
-    color = mix(color, warm, 0.55);
+    color = mix(color, warm, 0.30);
 
     if (UseBrightLightmap != 0) {
         color = mix(color, vec3(0.99, 1.12, 1.0), 0.25);
@@ -50,7 +50,7 @@ void main() {
 
         // shadows lean cool blue where neither sky nor block light reaches
         float shade = 1.0 - clamp(max(block_brightness, sky_brightness), 0.0, 1.0);
-        color *= mix(vec3(1.0), vec3(0.86, 0.93, 1.12), shade * 0.7);
+        color *= mix(vec3(1.0), vec3(0.95, 0.98, 1.04), shade * 0.5);
 
         vec3 darkened_color = color * vec3(0.7, 0.6, 0.6);
         color = mix(color, darkened_color, DarkenWorldFactor);

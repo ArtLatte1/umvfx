@@ -11,7 +11,7 @@ vec4 linear_fog(vec4 inColor, float vertexDistance, float fogStart, float fogEnd
     if (vertexDistance > fogStart) {
         fogValue = vertexDistance < fogEnd ? smoothstep(fogStart, fogEnd, vertexDistance) : 1.0;
     }
-    float haze = smoothstep(fogEnd * 0.12, fogEnd * 1.05, vertexDistance) * 0.30;
+    float haze = smoothstep(fogEnd * 0.12, fogEnd * 1.05, vertexDistance) * 0.18;
     float f = 1.0 - (1.0 - fogValue) * (1.0 - haze);
     return vec4(mix(inColor.rgb, fogColor.rgb, f * fogColor.a), inColor.a);
 }

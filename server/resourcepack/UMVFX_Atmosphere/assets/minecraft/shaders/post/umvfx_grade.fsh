@@ -13,7 +13,7 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 vec3 bright(vec2 uv) {
     vec3 c = texture(InSampler, uv).rgb;
     float l = dot(c, LUMA);
-    return c * smoothstep(0.60, 0.98, l);
+    return c * smoothstep(0.75, 1.0, l);
 }
 
 void main() {
@@ -31,19 +31,19 @@ void main() {
         bloom += bright(texCoord + d * px * 26.0) * 0.35;
     }
     bloom /= 12.0 * 2.0;
-    col += bloom * 0.6;
+    col += bloom * 0.25;
 
     // grade: saturation, split toning (cool shadows / warm highlights), gentle S-curve
     float l = dot(col, LUMA);
-    col = mix(vec3(l), col, 1.14);
-    col += vec3(-0.010, 0.004, 0.030) * (1.0 - l) * (1.0 - l);
-    col += vec3(0.030, 0.012, -0.020) * l * l;
+    col = mix(vec3(l), col, 1.05);
+    col += vec3(-0.004, 0.002, 0.012) * (1.0 - l) * (1.0 - l);
+    col += vec3(0.012, 0.005, -0.008) * l * l;
     col = clamp(col, 0.0, 1.0);
-    col = mix(col, col * col * (3.0 - 2.0 * col), 0.22);
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.08);
 
     // vignette
     vec2 v = texCoord - 0.5;
-    col *= 1.0 - dot(v, v) * 0.62;
+    col *= 1.0 - dot(v, v) * 0.30;
 
     fragColor = vec4(col, 1.0);
 }

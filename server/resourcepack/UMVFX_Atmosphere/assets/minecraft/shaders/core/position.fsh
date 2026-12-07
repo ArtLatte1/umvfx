@@ -19,7 +19,7 @@ void main() {
     float len = length(skyPos);
     if (len > 0.001) {
         float h = clamp(skyPos.y / len, 0.0, 1.0);
-        col.rgb *= mix(vec3(1.06, 1.05, 1.03), vec3(0.80, 0.86, 1.0), h);
+        col.rgb *= mix(vec3(1.03, 1.02, 1.01), vec3(0.90, 0.93, 1.0), h);
     }
     fragColor = linear_fog(col, vertexDistance, FogStart, FogEnd, FogColor);
 }
