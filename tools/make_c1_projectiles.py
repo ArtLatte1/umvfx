@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from circle_lib import pixel_circle_image, PIXEL_PALETTES
+from circle_lib import pixel_circle_image, PIXEL_PALETTES, e_circle, e_glow
 MODELS = os.path.join(HERE, '..', 'server', 'plugins', 'BetterModel', 'models')
 T = 256
 
@@ -233,8 +233,8 @@ os.makedirs(MODELS, exist_ok=True)
 def cast_model(name, palette, glow_rgb):
     m, tr = Model(name), Track()
     C = [0, 13, -9]
-    circ = group('circle', C, [m.plane('circle', 'xy', C, 10, 10, m.tex('c1', pixel_circle_image(1, 48, palette=palette)))])
-    glow = group('glow', C, [m.plane('glow', 'xy', [0, 13, -8.9], 13, 13, m.tex('glow', soft_glow(glow_rgb, .55)))])
+    circ = group('circle', C, [m.plane('circle', 'xy', C, 10, 10, m.tex('c1', e_circle(1, 1.3, palette=palette)))])
+    glow = group('glow', C, [m.plane('glow', 'xy', [0, 13, -9.15], 10, 10, m.tex('glow', e_glow(1, 1.3, palette=palette)))])
     spin(tr, circ, 'z', 240, 0, .6)
     for g, k in ((circ, 1), (glow, 1.1)):
         tr.add(g, kf('scale', 0, 0, 0, 0)); tr.add(g, kf('scale', .1, 1.1 * k, 1.1 * k, 1.1 * k)); tr.add(g, kf('scale', .16, k, k, k))

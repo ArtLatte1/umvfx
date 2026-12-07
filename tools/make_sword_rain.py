@@ -10,6 +10,9 @@
 import json, uuid, os, io, base64, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from circle_lib import e_circle, e_glow, quantize_alpha, e_grid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(HERE, '..', 'server', 'plugins', 'BetterModel', 'models')
@@ -284,11 +287,12 @@ DRAW = (0.1, .25, .45, .65, .85)   # 그려지기 단계 (각도 비율)
 DIS = 6.0           # 마법진 소멸 시작
 DSTEP = .2          # 소멸 단계 간격
 
-circle_full = composite(circle_outer(), circle_inner())
+circle_full = e_circle(4, 24, seed=3, palette='crystal')          # 4서클 · E 스타일 (지름 약 20~24블록 → 128칸)
+GRID = e_grid(24)
 CUTS = (None, .82, .62, .42, .2)           # 단계 0 = 원본, 이후 바깥부터 깎임
-circle_tex = [m.tex('circle_s0', circle_full)] + [m.tex(f'circle_s{k}', erode(circle_full, c, 'radial', 40 + k, dust=.06)) for k, c in enumerate(CUTS[1:], 1)]
-draw_tex = [m.tex(f'circle_d{k}', reveal(circle_full, f, 80 + k)) for k, f in enumerate(DRAW)]
-glow_t = m.tex('circle_glow', circle_glow())
+circle_tex = [m.tex('circle_s0', circle_full)] + [m.tex(f'circle_s{k}', quantize_alpha(erode(circle_full, c, 'radial', 40 + k, dust=.06), GRID)) for k, c in enumerate(CUTS[1:], 1)]
+draw_tex = [m.tex(f'circle_d{k}', quantize_alpha(reveal(circle_full, f, 80 + k), GRID)) for k, f in enumerate(DRAW)]
+glow_t = m.tex('circle_glow', e_glow(4, 24, seed=3, palette='crystal'))
 
 def magic_circle(name, y, size_scale, spin_deg, t_draw, yflip=False):
     """t_draw 부터 위쪽에서 시계방향으로 그려짐 → 완성(단계0) 유지 → DIS부터 바깥부터 깎여 사라짐"""

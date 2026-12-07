@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from circle_lib import circle_image   # 서클별 공용 마법진
+from circle_lib import circle_image, e_circle, e_glow   # 서클별 공용 마법진 (E 스타일)
 MODELS = os.path.join(HERE, '..', 'server', 'plugins', 'BetterModel', 'models')
 T = 256
 
@@ -255,7 +255,8 @@ life(tr, flash, REL - .02, REL + .06, REL + .12, REL + .45, s=1.6, s_end=.9)
 
 # 3. 화면 앞 작은 발사 마법진 (방출형 규칙: 눈앞에 작게 열리고 그 중심에서 방출)
 lc = list(B0)
-launch = group('launch', lc, [m.plane('launch', 'xy', lc, 11, 11, m.tex('circle_c3', circle_image(CIRCLE, seed=2, palette='crystal')))])
+launch = group('launch', lc, [m.plane('launch', 'xy', lc, 11, 11, m.tex('circle_c3', e_circle(CIRCLE, 1.4, seed=2, palette='crystal'))),
+                              m.plane('launch_glow', 'xy', [lc[0], lc[1], lc[2] - .15], 11, 11, m.tex('circle_c3_glow', e_glow(CIRCLE, 1.4, seed=2, palette='crystal')))])
 spin(tr, launch, 'z', 160, REL - .35, LEN)
 tr.add(launch, kf('scale', 0, 0, 0, 0)); tr.add(launch, kf('scale', REL - .35, 0, 0, 0)); tr.add(launch, kf('scale', REL - .15, 1.1, 1.1, 1.1))
 tr.add(launch, kf('scale', REL - .05, 1, 1, 1)); tr.add(launch, kf('scale', REL + .04, 1.25, 1.25, 1.25)); tr.add(launch, kf('scale', REL + .12, 1, 1, 1))
@@ -284,12 +285,14 @@ tr.add(helix_g, kf('scale', 0, 0, 0, 0)); tr.add(helix_g, kf('scale', REL + .02,
 tr.add(helix_g, kf('scale', REL + .7, 1.25, 1.25, ZS)); tr.add(helix_g, kf('scale', REL + .95, 0, 0, ZS))
 
 # 6. 광선을 둘러싸는 룬 마법진 — 머리가 지나가는 순간 하나씩 열림
-circ_tex = [m.tex('circle_a', rune_circle(11, 6)), m.tex('circle_b', rune_circle(12, 5))]
+circ_tex = [m.tex('circle_a', e_circle(CIRCLE, 3, seed=11, palette='crystal')), m.tex('circle_b', e_circle(CIRCLE, 3, seed=12, palette='crystal'))]
+circ_glow = [m.tex('circle_a_glow', e_glow(CIRCLE, 3, seed=11, palette='crystal')), m.tex('circle_b_glow', e_glow(CIRCLE, 3, seed=12, palette='crystal'))]
 rings = []
 for i, (dz, size) in enumerate(((15, 15), (31, 20), (47, 24), (63, 28), (77, 31))):
     z = B0[2] - dz
     rc = [0, B0[1], z]
-    g = group(f'ring{i}', rc, [m.plane(f'ring{i}', 'xy', rc, size, size, circ_tex[i % 2])])
+    g = group(f'ring{i}', rc, [m.plane(f'ring{i}', 'xy', rc, size, size, circ_tex[i % 2]),
+                               m.plane(f'ring{i}_glow', 'xy', [rc[0], rc[1], rc[2] - .15], size, size, circ_glow[i % 2])])
     t0 = REL + TRAVEL * dz / REACH
     spin(tr, g, 'z', 200 if i % 2 else -200, t0, LEN)
     tr.add(g, kf('scale', 0, 0, 0, 0)); tr.add(g, kf('scale', t0, 0, 0, 0)); tr.add(g, kf('scale', t0 + .06, 1.25, 1.25, 1.25))

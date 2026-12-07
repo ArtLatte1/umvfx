@@ -209,3 +209,35 @@ def pixel_circle_image(tier, grid=64, seed=0, palette='arcane', out=256, outline
     im[m == DETAIL] = (*pal[1], 255)
     im[m == RING] = (*pal[0], 255)
     return Image.fromarray(im, 'RGBA').resize((out, out), Image.NEAREST)
+
+
+# ================= E 스타일 (확정): 픽셀 마법진 + 아래 은은한 빛 판 =================
+# 도트 밀도: 마법진 지름(블록)에 맞춰 격자 칸 수를 정함 → 작은 마법진도 서클 구분이 되고, 큰 마법진도 도트가 너무 커지지 않음
+#   지름 12블록 미만 → 64칸, 12블록 이상 → 128칸 (256/512 텍스처를 정확히 나눠서 도트 크기가 고르게)
+def e_grid(diameter_blocks):
+    return 64 if diameter_blocks < 12 else 128
+
+def e_circle(tier, diameter_blocks, seed=0, palette='arcane', out=256):
+    """E 스타일 마법진 본체 (픽셀 선 + 1픽셀 어두운 외곽). out은 256 또는 512"""
+    return pixel_circle_image(tier, e_grid(diameter_blocks), seed=seed, palette=palette, out=out)
+
+def e_glow(tier, diameter_blocks, seed=0, palette='arcane', strength=.75, out=256):
+    """E 스타일 빛 판: 같은 마법진 모양을 흐리게 번진 색 빛. 마법진 판 바로 아래(뒤)에 같은 크기로 깔기"""
+    g = e_grid(diameter_blocks)
+    m = (pixel_circle_mask(tier, g, seed) > 0).astype(np.uint8) * 255
+    im = Image.fromarray(m).resize((out, out), Image.NEAREST).filter(ImageFilter.GaussianBlur(out / 28))
+    a = np.clip(np.asarray(im, np.float32) / 255 * 1.8, 0, 1) * strength
+    col = np.array(PIXEL_PALETTES[palette][2], np.float32) / 255
+    arr = np.zeros((out, out, 4), np.float32); arr[..., :3] = col; arr[..., 3] = a
+    return Image.fromarray((arr * 255).astype(np.uint8), 'RGBA')
+
+def quantize_alpha(im, grid):
+    """깎임·그려짐 같은 후처리 뒤에도 도트가 유지되도록 알파를 격자 단위로 맞춤"""
+    a = np.asarray(im).copy()
+    n = a.shape[0]; k = n // grid
+    if k <= 1: return im
+    blk = a[..., 3].reshape(grid, k, grid, k).max(axis=(1, 3))
+    a[..., 3] = np.kron(blk, np.ones((k, k), np.uint8))
+    rgb = a[..., :3].reshape(grid, k, grid, k, 3)[:, 0, :, 0, :]
+    a[..., :3] = np.kron(rgb, np.ones((k, k, 1), np.uint8))
+    return Image.fromarray(a, 'RGBA')

@@ -9,6 +9,9 @@
 import json, uuid, os, io, base64, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from circle_lib import e_circle, e_glow   # E 스타일 공용 마법진
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(HERE, '..', 'server', 'plugins', 'BetterModel', 'models')
@@ -223,10 +226,11 @@ O = [0, 0, 0]
 LEN = 1.8
 
 # 1. 바닥 마법진 (글로우 · 바깥 룬 고리 · 안쪽 육망성) — 0~0.25 펼쳐짐, 1.4까지 유지, 1.7 사라짐
-cg = group('circle_glow', O, [m.plane('circle_glow', 'xz', [0, .1, 0], 32, 32, m.tex('circle_glow', circle_glow()))])
-co = group('circle_outer', O, [m.plane('circle_outer', 'xz', [0, .2, 0], 32, 32, m.tex('circle_outer', lines_to_img(draw_outer)))])
-ci = group('circle_inner', O, [m.plane('circle_inner', 'xz', [0, .3, 0], 32, 32, m.tex('circle_inner', lines_to_img(draw_inner)))])
-for g, sp, sc in ((cg, 0, 1.2), (co, 60, 1.15), (ci, -90, 1.15)):
+# 3서클 · E 스타일: 바깥 = 3서클 마법진(시계방향), 안쪽 = 작은 1서클 고리(반시계), 아래 = 같은 모양 빛 판
+cg = group('circle_glow', O, [m.plane('circle_glow', 'xz', [0, .1, 0], 32, 32, m.tex('circle_glow', e_glow(3, 5.8, seed=1, palette='arcane')))])
+co = group('circle_outer', O, [m.plane('circle_outer', 'xz', [0, .2, 0], 32, 32, m.tex('circle_outer', e_circle(3, 5.8, seed=1, palette='arcane')))])
+ci = group('circle_inner', O, [m.plane('circle_inner', 'xz', [0, .3, 0], 13, 13, m.tex('circle_inner', e_circle(1, 2.4, seed=4, palette='arcane')))])
+for g, sp, sc in ((cg, 0, 1.15), (co, 60, 1.15), (ci, -90, 1.15)):
     life(tr, g, 0, .25, 1.4, 1.7, s=sc, s_end=sc * 1.05)
     if sp: spin(tr, g, sp, 0, LEN)
 

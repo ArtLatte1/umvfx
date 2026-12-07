@@ -3,6 +3,7 @@
 형식: `- [날짜 시각] [Claude|Codex] 진행 중/완료 — 무엇 · 바뀐 파일 · 테스트 명령 · 남은 문제`
 "진행 중"인 영역은 상대가 건드리지 않습니다. 끝나면 "완료"로 바꾸고 push.
 
+- [2026-12-07 23:55] [Claude] 완료 — 마법진 E 스타일 확정(픽셀 + 빛 판) · `circle_lib.e_circle/e_glow/quantize_alpha` · 1서클 캐스트, 마나 스트림, 검우, 비전 돔 마법진 교체 · AGENTS.md 10장 규칙 갱신
 - [2026-12-07 23:40] [Claude] 완료 — 1서클 투사체 재작업 (불꽃탄 `VFX_fireball`, 공허탄 `VFX_void_orb`): 화면 앞 1서클 픽셀 마법진 0.25초 → projectile{bulletType=MOB} 탄환 몹에 픽셀 모델 → 착탄 폭발. `tools/make_c1_projectiles.py`, `Mobs/vfx_c1.yml`. 픽셀 마법진 렌더러 `circle_lib.pixel_circle_image` 추가 (스타일 확정 전)
 - [2026-12-07 23:15] [Claude] 완료 — 마법 서클 체계(1~5서클) · `AGENTS.md` 10장, `tools/circle_lib.py`(서클별 공용 마법진), `Skills/vfx_circles.yml`(VFX_C<N>_ 별칭). 방출형 규칙: 화면 앞 작은 서클 마법진에서 방출 → 마나 스트림에 적용. **Codex: 본인 마법들 분류해서 vfx_circles.yml에 추가해 주세요**
 - [2026-12-07 23:00] [Claude] 완료 — 검우 2차 수정: 하늘 마법진 8블록·검은 마법진 높이에서 출발, 마법진 2배, 시전 시 마법진이 시계방향으로 그려지는 단계(reveal), 검 부서질 때 결정 조각·바닥 충격파 추가
