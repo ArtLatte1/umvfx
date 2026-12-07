@@ -1,3 +1,4 @@
+# 4서클 · 설치형(지정 지점)
 # 검우 (Sword Rain) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
 # 모델: vfx_sword_rain (tools/make_sword_rain.py), 운반 몹: Mobs/vfx_sword_rain.yml
 # 흐름 (약 7초): 바라보는 지점 바닥과 8블록 위 하늘에 룬 마법진이 그려짐 → 1.0~5.4초 하늘 마법진에서 수정 검 30자루가 나와 반경 4블록에 꽂혔다가 결정 조각으로 부서짐

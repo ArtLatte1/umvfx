@@ -1,16 +1,19 @@
 # 마나 스트림 (Mana Stream) — 지팡이 끝 충전 → 발사 마법진 → 앞으로 뻗어 나가는 광선 + 광선을 둘러싸는 룬 마법진들
 # 레퍼런스: 사용자가 준 INFERNO 'Mana Stream' 녹화 (구성만 참고, 그림은 전부 새로 생성)
-# 레이어(본): charge(지팡이 끝 빛) · motes(빛가루) · flash(시전 섬광) · launch(몸 앞 발사 마법진)
+# 3서클 · 방출형: 화면 바로 앞(눈높이)에 작은 3서클 마법진이 열리고 그 중심에서 광선이 나감
+# 레이어(본): charge(지팡이 끝 빛) · motes(빛가루) · flash(시전 섬광) · launch(화면 앞 작은 3서클 마법진, circle_lib)
 #            beam(앞으로 뻗어 나가는 원뿔 광선 4장) · head(앞으로 날아가는 광선 머리, position 키프레임)
 #            helix(광선을 감는 점선 나선) · ring0~4(머리가 지나갈 때 하나씩 열리며 광선을 둘러싸는 룬 마법진)
 # 원점 = 시전자 발밑, 앞 = -Z. 스킬에서 시전자 위치에 소환, model s=2 (1px = 0.125블록)
 # 출력: server/plugins/BetterModel/models/vfx_mana_stream.bbmodel  (애니메이션 play)
 # 실행: python3 tools/make_mana_stream.py   (numpy, Pillow 필요)
 import json, uuid, os, io, base64, math
-import numpy as np
+import numpy as np, sys
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from circle_lib import circle_image   # 서클별 공용 마법진
 MODELS = os.path.join(HERE, '..', 'server', 'plugins', 'BetterModel', 'models')
 T = 256
 
@@ -225,7 +228,8 @@ O = [0, 0, 0]
 LEN = 2.4
 REL = 1.1                     # 발사 시각
 TIP = [5, 18, -1]             # 지팡이 끝 (오른손 위)
-B0 = [0, 12, -3]              # 광선 시작점 (가슴 앞)
+CIRCLE = 3                    # 3서클 마법
+B0 = [0, 13, -9]              # 광선 시작점 = 화면 바로 앞 작은 마법진 (눈높이 1.6블록, 앞 1.1블록)
 
 ht = m.tex('hot', hot_glow())
 def ball(name, c, size):
@@ -245,16 +249,17 @@ spin(tr, mote_g, 'y', 70, 0, REL + .3)
 tr.add(mote_g, kf('scale', 0, .3, .3, .3)); tr.add(mote_g, kf('scale', .6, .9, 1.2, .9)); tr.add(mote_g, kf('scale', REL, 1.1, 1.5, 1.1)); tr.add(mote_g, kf('scale', REL + .25, 0, 0, 0))
 
 # 2. 시전 섬광 (몸 앞)
-fc = [0, 12, -4]
-flash = ball('flash', fc, 24)
+fc = list(B0)
+flash = ball('flash', fc, 14)
 life(tr, flash, REL - .02, REL + .06, REL + .12, REL + .45, s=1.6, s_end=.9)
 
-# 3. 발사 마법진 (몸 앞에 세로로 열림)
-lc = [0, 12, -5]
-launch = group('launch', lc, [m.plane('launch', 'xy', lc, 26, 26, m.tex('circle_launch', rune_circle(7, 6)))])
-spin(tr, launch, 'z', 120, REL - .3, LEN)
-tr.add(launch, kf('scale', 0, 0, 0, 0)); tr.add(launch, kf('scale', REL - .3, 0, 0, 0)); tr.add(launch, kf('scale', REL - .05, 1.05, 1.05, 1.05))
-tr.add(launch, kf('scale', REL + .05, 1.2, 1.2, 1.2)); tr.add(launch, kf('scale', REL + .85, 1.1, 1.1, 1.1)); tr.add(launch, kf('scale', REL + 1.05, 0, 0, 0))
+# 3. 화면 앞 작은 발사 마법진 (방출형 규칙: 눈앞에 작게 열리고 그 중심에서 방출)
+lc = list(B0)
+launch = group('launch', lc, [m.plane('launch', 'xy', lc, 11, 11, m.tex('circle_c3', circle_image(CIRCLE, seed=2, palette='crystal')))])
+spin(tr, launch, 'z', 160, REL - .35, LEN)
+tr.add(launch, kf('scale', 0, 0, 0, 0)); tr.add(launch, kf('scale', REL - .35, 0, 0, 0)); tr.add(launch, kf('scale', REL - .15, 1.1, 1.1, 1.1))
+tr.add(launch, kf('scale', REL - .05, 1, 1, 1)); tr.add(launch, kf('scale', REL + .04, 1.25, 1.25, 1.25)); tr.add(launch, kf('scale', REL + .12, 1, 1, 1))
+tr.add(launch, kf('scale', REL + .8, 1, 1, 1)); tr.add(launch, kf('scale', REL + .95, 1.3, 1.3, 1.3)); tr.add(launch, kf('scale', REL + 1.02, 0, 0, 0))
 
 # 4. 앞으로 뻗어 나가는 원뿔 광선 (Z축 둘레 4장) — 0.3초 동안 앞으로 자라남
 ZS = 2.6; TRAVEL = .3; REACH = 32 * ZS
@@ -281,10 +286,11 @@ tr.add(helix_g, kf('scale', REL + .7, 1.25, 1.25, ZS)); tr.add(helix_g, kf('scal
 # 6. 광선을 둘러싸는 룬 마법진 — 머리가 지나가는 순간 하나씩 열림
 circ_tex = [m.tex('circle_a', rune_circle(11, 6)), m.tex('circle_b', rune_circle(12, 5))]
 rings = []
-for i, (z, size) in enumerate(((-18, 15), (-34, 20), (-50, 24), (-66, 28), (-80, 31))):
+for i, (dz, size) in enumerate(((15, 15), (31, 20), (47, 24), (63, 28), (77, 31))):
+    z = B0[2] - dz
     rc = [0, B0[1], z]
     g = group(f'ring{i}', rc, [m.plane(f'ring{i}', 'xy', rc, size, size, circ_tex[i % 2])])
-    t0 = REL + TRAVEL * (abs(z) - 3) / REACH
+    t0 = REL + TRAVEL * dz / REACH
     spin(tr, g, 'z', 200 if i % 2 else -200, t0, LEN)
     tr.add(g, kf('scale', 0, 0, 0, 0)); tr.add(g, kf('scale', t0, 0, 0, 0)); tr.add(g, kf('scale', t0 + .06, 1.25, 1.25, 1.25))
     tr.add(g, kf('scale', t0 + .14, 1, 1, 1)); tr.add(g, kf('scale', REL + .85, 1.02, 1.02, 1.02))

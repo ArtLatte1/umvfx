@@ -1,3 +1,4 @@
+# 3서클 · 설치형(전방 지점)
 # 비전 돔 (Arcane Dome) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
 # 모델: vfx_arcane_dome (tools/make_arcane_dome.py), 운반 몹: Mobs/vfx_arcane.yml
 # 흐름: 0~0.3초 바닥 마법진 펼쳐짐 → 0.3초 빛기둥·섬광 → 반구 결계가 부풀며 파편 폭발·충격파 → 1.4초 유지 후 소멸

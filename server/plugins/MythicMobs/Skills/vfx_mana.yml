@@ -1,3 +1,4 @@
+# 3서클 · 방출형
 # 마나 스트림 (Mana Stream) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
 # 모델: vfx_mana_stream (tools/make_mana_stream.py), 운반 몹: Mobs/vfx_mana.yml
 # 흐름: 0~1.1초 지팡이 끝 충전(빛가루) → 1.1초 섬광 + 원뿔 광선 발사(점선 나선·룬 조각) → 앞쪽 소용돌이 고리가 남았다 흩어짐

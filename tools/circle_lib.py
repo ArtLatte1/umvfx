@@ -1,0 +1,92 @@
+# 서클(등급)별 공용 마법진 텍스처 — 서클이 오를수록 고리·룬 띠·별이 늘어남 (보기만 해도 몇 서클인지 알 수 있게)
+#   1서클: 고리 1 + 룬 띠 1
+#   2서클: 고리 2 + 룬 띠 1 + 안쪽 원
+#   3서클: 고리 2 + 룬 띠 1 + 육망성 + 안쪽 원
+#   4서클: 고리 3 + 룬 띠 2 + 육망성 + 눈금 + 안쪽 원 2
+#   5서클: 고리 4 + 룬 띠 3 + 육망성 + 바깥 장식 꼭짓점 8 + 눈금 + 안쪽 원 2
+# 사용: from circle_lib import circle_image;  im = circle_image(3, seed=1, palette='arcane')  → 256x256 RGBA (PIL)
+#       palette: 'arcane'(청백) · 'crystal'(하늘색) · 'ember'(주황) · 'void'(보라)
+import math
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+T, S = 256, 1024
+PALETTES = {
+    'arcane':  [(0, (1, 1, 1)), (.2, (.82, .95, 1)), (.5, (.45, .76, 1)), (.8, (.2, .46, 1)), (1, (.1, .24, .85))],
+    'crystal': [(0, (1, 1, 1)), (.25, (.82, .98, 1)), (.55, (.45, .92, 1)), (.8, (.22, .72, .95)), (1, (.12, .42, .85))],
+    'ember':   [(0, (1, 1, .9)), (.25, (1, .85, .5)), (.55, (1, .55, .2)), (.8, (.9, .28, .08)), (1, (.55, .1, .04))],
+    'void':    [(0, (1, .95, 1)), (.25, (.88, .75, 1)), (.55, (.65, .4, 1)), (.8, (.42, .18, .85)), (1, (.22, .06, .5))],
+}
+
+def _ramp(t, stops):
+    t = np.clip(t, 0, 1); out = np.zeros(t.shape + (3,), np.float32)
+    for c in range(3): out[..., c] = np.interp(t, [s[0] for s in stops], [s[1][c] for s in stops])
+    return out
+
+def _P(r, a): return (S / 2 + r * S / 2 * math.sin(a), S / 2 - r * S / 2 * math.cos(a))
+def _ring(d, r, w): d.ellipse([S / 2 - r * S / 2, S / 2 - r * S / 2, S / 2 + r * S / 2, S / 2 + r * S / 2], outline=255, width=w)
+
+def _glyphs(d, r0, r1, n, rng, w=5):
+    for i in range(n):
+        a0 = i / n * 2 * math.pi; span = math.pi / n * .8
+        for _ in range(rng.integers(2, 4)):
+            d.line([_P(rng.uniform(r0, r1), a0 + rng.uniform(-span, span)) for _ in range(rng.integers(2, 4))], fill=255, width=w)
+
+def _star(d, r, k, rot=0, w=5):
+    if k == 6:
+        for j in range(2):
+            pts = [_P(r, rot + j * math.pi / 3 + i * 2 * math.pi / 3) for i in range(3)]
+            d.line(pts + [pts[0]], fill=255, width=w)
+    else:
+        pts = [_P(r, rot + i * 4 * math.pi / 5) for i in range(5)]
+        d.line(pts + [pts[0]], fill=255, width=w)
+
+def _ticks(d, r, n, l=.04, w=3):
+    for i in range(n):
+        a = i / n * 2 * math.pi
+        d.line([_P(r, a), _P(r - (l * 1.8 if i % 4 == 0 else l), a)], fill=255, width=w)
+
+def circle_mask(tier, seed=0):
+    rng = np.random.default_rng(seed + tier * 101)
+    m = Image.new('L', (S, S), 0); d = ImageDraw.Draw(m)
+    tier = max(1, min(5, int(tier)))
+    if tier == 1:
+        _ring(d, .95, 8); _ring(d, .80, 5); _glyphs(d, .82, .93, 14, rng, 7)
+    elif tier == 2:
+        _ring(d, .96, 7); _ring(d, .84, 5); _glyphs(d, .855, .945, 20, rng, 6)
+        _ring(d, .55, 5); _ring(d, .25, 4)
+    elif tier == 3:
+        _ring(d, .97, 7); _ring(d, .86, 5); _glyphs(d, .875, .955, 26, rng, 6)
+        _ring(d, .62, 5); _star(d, .62, 6); _ring(d, .30, 4)
+        _ticks(d, .62, 24, .05, 4)
+    elif tier == 4:
+        _ring(d, .975, 7); _ring(d, .90, 4); _glyphs(d, .91, .965, 34, rng, 5)
+        _ring(d, .78, 5); _ring(d, .70, 4); _glyphs(d, .71, .77, 24, rng, 5)
+        _star(d, .70, 6); _ring(d, .38, 4); _ring(d, .16, 4); _ticks(d, .38, 32, .04, 3)
+    else:
+        for k in range(8):                                   # 바깥 장식 꼭짓점
+            a = k * math.pi / 4
+            d.polygon([_P(1.0, a), _P(.93, a - .05), _P(.93, a + .05)], fill=255)
+        _ring(d, .93, 6); _ring(d, .87, 4); _glyphs(d, .875, .925, 40, rng, 5)
+        _ring(d, .80, 5); _ring(d, .74, 3); _glyphs(d, .745, .795, 32, rng, 4)
+        _ring(d, .62, 5); _star(d, .62, 6); _star(d, .62, 6, rot=math.pi / 6, w=3)
+        _ring(d, .45, 4); _glyphs(d, .455, .52, 20, rng, 4); _ring(d, .30, 4); _ring(d, .12, 4)
+        _ticks(d, .30, 24, .035, 3)
+    return m
+
+def circle_image(tier, seed=0, palette='arcane', glow_r=10, glow_k=.65):
+    mask = circle_mask(tier, seed)
+    core = np.asarray(mask.resize((T, T), Image.LANCZOS), np.float32) / 255
+    glow = np.clip(np.asarray(mask.filter(ImageFilter.GaussianBlur(glow_r)).resize((T, T), Image.LANCZOS), np.float32) / 255 * 2.2, 0, 1)
+    a = np.clip(core + glow * glow_k, 0, 1)
+    t = np.where(core > .3, .1, .1 + .5 * (1 - core))
+    rgb = _ramp(t, PALETTES[palette])
+    arr = (np.concatenate([rgb, a[..., None]], -1) * 255 + .5).astype(np.uint8)
+    arr[a < 1 / 255] = 0
+    return Image.fromarray(arr, 'RGBA')
+
+if __name__ == '__main__':                                    # 미리보기: python3 tools/circle_lib.py out.png
+    import sys
+    sheet = Image.new('RGBA', (T * 5, T), (20, 24, 34, 255))
+    for i in range(5): sheet.alpha_composite(circle_image(i + 1), (i * T, 0))
+    sheet.save(sys.argv[1] if len(sys.argv) > 1 else 'circles_preview.png')
