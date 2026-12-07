@@ -1,8 +1,8 @@
-# 검우 (Sword Rain) — 시전자 발밑 대형 룬 마법진 + 떠 있는 룬 고리 + 룬 고리를 두른 수정 검이 사선으로 쏟아짐 + 거대 수정 기둥 2개
+# 검우 (Sword Rain) — 지정한 지점 위 하늘에 룬 마법진이 열리고, 그 지점으로 수정 검이 무수히 수직으로 쏟아짐 + 마지막 거대 검
 # 레퍼런스: 사용자가 준 애니메이션 장면 (구성만 참고, 그림은 전부 새로 생성)
-# 레이어(본): circle_glow / circle_outer(룬 띠 2겹) / circle_inner · float_ring0~3(가장자리에 기울어 떠 있는 룬 고리)
-#            sword_i(기울임 고정) > fall_i(로컬 Y축으로 떨어짐: 칼날 판 2장 + 룬 고리) · pillar_a/b(거대 수정 기둥)
-# 원점 = 시전자 발밑 중심. 스킬에서 시전자 위치에 소환, model s=2 (1px = 0.125블록)
+# 레이어(본): sky_glow/outer/inner(하늘 8블록 위 마법진) · ground_glow/outer(바닥 표적 마법진)
+#            sword0~15(검 본 16개가 position 키프레임으로 각자 4번씩 낙하 = 64자루, 숨긴 채 하늘로 되돌아감) · big(마지막 거대 검) · impact(섬광)
+# 원점 = 지정 지점(바닥). 스킬에서 @TargetLocation에 소환, model s=2 (1px = 0.125블록)
 # 출력: server/plugins/BetterModel/models/vfx_sword_rain.bbmodel  (애니메이션 play)
 # 실행: python3 tools/make_sword_rain.py   (numpy, Pillow 필요)
 import json, uuid, os, io, base64, math
@@ -199,74 +199,72 @@ def spin(tr, g, axis, deg_per_s, t0, t1, step=.25):
 os.makedirs(MODELS, exist_ok=True)
 m, tr = Model('vfx_sword_rain'), Track()
 O = [0, 0, 0]
-LEN = 3.2
-TILT = (0, 0, -28)          # 모든 검이 같은 사선 방향으로 떨어짐 (위 → 아래로 기울어진 축)
+LEN = 3.4
+SKY = 64            # 하늘 마법진 높이 (px, s=2 → 8블록)
+AREA = 17           # 검이 꽂히는 반경 (px, s=2 → 약 2블록)
 
-# 1. 바닥 대형 룬 마법진
-cg = group('circle_glow', O, [m.plane('circle_glow', 'xz', [0, .1, 0], 32, 32, m.tex('circle_glow', circle_glow()))])
-co = group('circle_outer', O, [m.plane('circle_outer', 'xz', [0, .2, 0], 32, 32, m.tex('circle_outer', circle_outer()))])
-ci = group('circle_inner', O, [m.plane('circle_inner', 'xz', [0, .3, 0], 32, 32, m.tex('circle_inner', circle_inner()))])
-for g, sp, sc in ((cg, 0, 2.3), (co, 25, 2.2), (ci, -40, 2.2)):
-    life(tr, g, 0, .4, 2.7, 3.1, s=sc, s_end=sc * 1.04)
+# 1. 하늘 마법진 (지정 지점 바로 위, 아래를 향함)
+sky_g = group('sky_glow', O, [m.plane('sky_glow', 'xz', [0, SKY, 0], 32, 32, m.tex('circle_glow', circle_glow()))])
+sky_o = group('sky_outer', O, [m.plane('sky_outer', 'xz', [0, SKY - .2, 0], 32, 32, m.tex('circle_outer', circle_outer()))])
+sky_i = group('sky_inner', O, [m.plane('sky_inner', 'xz', [0, SKY - .4, 0], 32, 32, m.tex('circle_inner', circle_inner()))])
+for g, sp, sc in ((sky_g, 0, 1.7), (sky_o, 30, 1.6), (sky_i, -45, 1.6)):
+    life(tr, g, 0, .35, 2.7, 3.1, s=sc, s_end=sc * 1.05)
     if sp: spin(tr, g, 'y', sp, 0, LEN)
 
-# 2. 가장자리에 기울어 떠 있는 룬 고리 4개
-rrt = [m.tex('rune_ring_a', rune_ring(5)), m.tex('rune_ring_b', rune_ring(6))]
-floats = []
-for i, (ang, tilt, size, y) in enumerate(((40, 70, 16, 6), (150, 60, 12, 4), (230, 75, 18, 7), (320, 65, 10, 3))):
-    c = [30 * math.sin(math.radians(ang)), y, -30 * math.cos(math.radians(ang))]
-    inner = group(f'float_ring{i}_spin', c, [m.plane(f'float_ring{i}', 'xz', c, size, size, rrt[i % 2])])
-    spin(tr, inner, 'y', 60 if i % 2 else -50, .3, LEN)
-    life(tr, inner, .3 + i * .08, .6 + i * .08, 2.6, 3.0, s=1.0)
-    floats.append(group(f'float_ring{i}', c, [inner], rotation=(tilt, ang, 0)))
+# 2. 바닥 표적 마법진 (작게)
+gnd_o = group('ground_outer', O, [m.plane('ground_outer', 'xz', [0, .2, 0], 32, 32, m.tex('circle_outer', circle_outer()))])
+gnd_g = group('ground_glow', O, [m.plane('ground_glow', 'xz', [0, .1, 0], 32, 32, m.tex('circle_glow', circle_glow()))])
+for g, sp, sc in ((gnd_g, 0, 1.25), (gnd_o, -35, 1.15)):
+    life(tr, g, .1, .4, 2.9, 3.3, s=sc, s_end=sc * 1.08)
+    if sp: spin(tr, g, 'y', sp, 0, LEN)
 
-# 3. 쏟아지는 수정 검 (룬 고리 두름)
+# 3. 쏟아지는 수정 검 — 검 본 16개가 각자 4번씩 떨어짐 (= 64자루). 하늘 마법진에서 수직 낙하
 st = m.tex('sword', crystal('sword'))
+rrt = [m.tex('rune_ring_a', rune_ring(5)), m.tex('rune_ring_b', rune_ring(6))]
 swords = []
-N = 16
-for i in range(N):
-    while True:
-        px, pz = rng.uniform(-30, 30), rng.uniform(-30, 30)
-        if 9 < math.hypot(px, pz) < 31: break
-    t0 = .45 + i * .09 + rng.uniform(0, .05)
-    sc = rng.uniform(.5, .75)
-    P0 = [px, 0, pz]
-    blade_a = m.plane(f'sword{i}_a', 'xy', [px, 16, pz], 8, 32, st)
-    blade_b = group(f'sword{i}_b', P0, [m.plane(f'sword{i}_b', 'xy', [px, 16, pz], 8, 32, st)], rotation=(0, 90, 0))
-    rc = [px, 9, pz]
-    ring_g = group(f'sword{i}_ring', rc, [m.plane(f'sword{i}_ring', 'xz', rc, 13, 13, rrt[i % 2])])
-    spin(tr, ring_g, 'y', 240 if i % 2 else -240, t0, min(LEN, t0 + 1.2))
-    fall = group(f'fall{i}', P0, [blade_a, blade_b, ring_g])
-    L = 70
-    tr.add(fall, kf('position', 0, 0, L, 0)); tr.add(fall, kf('position', t0, 0, L, 0)); tr.add(fall, kf('position', t0 + .22, 0, 0, 0))
-    tr.add(fall, kf('scale', 0, 0, 0, 0)); tr.add(fall, kf('scale', t0, 0, 0, 0)); tr.add(fall, kf('scale', t0 + .03, sc, sc, sc))
-    tr.add(fall, kf('scale', t0 + .55, sc, sc, sc)); tr.add(fall, kf('scale', t0 + .62, sc * 1.25, sc * .4, sc * 1.25)); tr.add(fall, kf('scale', t0 + .75, 0, 0, 0))
-    swords.append(group(f'sword{i}', P0, [fall], rotation=TILT))
+NB, DROPS = 16, 4
+FALL = .17
+for i in range(NB):
+    blade_a = m.plane(f'sword{i}_a', 'xy', [0, 16, 0], 8, 32, st)
+    blade_b = group(f'sword{i}_b', O, [m.plane(f'sword{i}_b', 'xy', [0, 16, 0], 8, 32, st)], rotation=(0, 90, 0))
+    kids = [blade_a, blade_b]
+    if i % 3 == 0:                                         # 일부 검은 룬 고리를 두름
+        ring_g = group(f'sword{i}_ring', [0, 10, 0], [m.plane(f'sword{i}_ring', 'xz', [0, 10, 0], 13, 13, rrt[i % 2])])
+        spin(tr, ring_g, 'y', 300 if i % 2 else -300, 0, LEN)
+        kids.append(ring_g)
+    g = group(f'sword{i}', O, kids, rotation=(0, float(rng.uniform(0, 90)), 0))
+    tr.add(g, kf('scale', 0, 0, 0, 0)); tr.add(g, kf('position', 0, 0, SKY, 0))
+    for k in range(DROPS):
+        t0 = .4 + (k * NB + i) * (1.95 / (NB * DROPS)) + rng.uniform(-.015, .015)
+        while True:
+            px, pz = rng.uniform(-AREA, AREA), rng.uniform(-AREA, AREA)
+            if math.hypot(px, pz) < AREA: break
+        sc = float(rng.uniform(.45, .65))
+        tr.add(g, kf('position', t0 - .005, px, SKY, pz))
+        tr.add(g, kf('position', t0 + FALL, px, -3, pz))       # 칼끝이 살짝 박힘
+        tr.add(g, kf('scale', t0 - .005, 0, 0, 0)); tr.add(g, kf('scale', t0, sc, sc, sc))
+        tr.add(g, kf('scale', t0 + FALL + .12, sc, sc, sc)); tr.add(g, kf('scale', t0 + FALL + .18, sc * 1.2, sc * .35, sc * 1.2))
+        tr.add(g, kf('scale', t0 + FALL + .23, 0, 0, 0))
+        tr.add(g, kf('position', t0 + FALL + .24, px, SKY, pz))  # 숨은 상태로 다시 하늘로
+    swords.append(g)
 
-# 4. 거대 수정 기둥 2개 (마지막에 크게 꽂힘)
-pt = m.tex('pillar', crystal('pillar'))
-pillars = []
-for i, (px, pz, t0) in enumerate(((22, -14, 1.75), (-20, 18, 2.05))):
-    P0 = [px, 0, pz]
-    pa = m.plane(f'pillar{i}_a', 'xy', [px, 16, pz], 12, 32, pt)
-    pb = group(f'pillar{i}_b', P0, [m.plane(f'pillar{i}_b', 'xy', [px, 16, pz], 12, 32, pt)], rotation=(0, 90, 0))
-    fall = group(f'pillar_fall{i}', P0, [pa, pb])
-    tr.add(fall, kf('position', 0, 0, 120, 0)); tr.add(fall, kf('position', t0, 0, 120, 0)); tr.add(fall, kf('position', t0 + .2, 0, -6, 0))
-    tr.add(fall, kf('scale', 0, 0, 0, 0)); tr.add(fall, kf('scale', t0, 0, 0, 0)); tr.add(fall, kf('scale', t0 + .03, 1.6, 3.2, 1.6))
-    tr.add(fall, kf('scale', t0 + .7, 1.6, 3.2, 1.6)); tr.add(fall, kf('scale', t0 + .85, 2.2, 1.0, 2.2)); tr.add(fall, kf('scale', t0 + 1.0, 0, 0, 0))
-    pillars.append(group(f'pillar{i}', P0, [fall], rotation=TILT))
-
-# 5. 기둥 착지 섬광
+# 4. 마지막 거대 수정 검 (중앙에 꽂힘) + 섬광
+pt = m.tex('pillar', crystal('sword'))
+big_a = m.plane('big_a', 'xy', [0, 16, 0], 12, 32, pt)
+big_b = group('big_b', O, [m.plane('big_b', 'xy', [0, 16, 0], 12, 32, pt)], rotation=(0, 90, 0))
+big = group('big', O, [big_a, big_b])
+TB = 2.35
+tr.add(big, kf('position', 0, 0, SKY + 20, 0)); tr.add(big, kf('position', TB, 0, SKY + 20, 0)); tr.add(big, kf('position', TB + .2, 0, -6, 0))
+tr.add(big, kf('scale', 0, 0, 0, 0)); tr.add(big, kf('scale', TB, 0, 0, 0)); tr.add(big, kf('scale', TB + .02, 1.6, 2.6, 1.6))
+tr.add(big, kf('scale', TB + .75, 1.6, 2.6, 1.6)); tr.add(big, kf('scale', TB + .9, 2.2, .8, 2.2)); tr.add(big, kf('scale', TB + 1.0, 0, 0, 0))
 ht = m.tex('hot', hot_glow())
-flashes = []
-for i, (px, pz, t0) in enumerate(((22, -14, 1.95), (-20, 18, 2.25))):
-    c = [px, 3, pz]
-    f = group(f'impact{i}', c, [group(f'impact{i}_v{k}', c, [m.plane(f'impact{i}_{k}', 'xy', c, 20, 20, ht)], rotation=(0, a, 0)) for k, a in enumerate((0, 60, 120))]
-              + [m.plane(f'impact{i}_flat', 'xz', c, 20, 20, ht)])
-    life(tr, f, t0, t0 + .05, t0 + .15, t0 + .5, s=1.6, s_end=.8)
-    flashes.append(f)
+c = [0, 3, 0]
+flash = group('impact', c, [group(f'impact_v{k}', c, [m.plane(f'impact_{k}', 'xy', c, 24, 24, ht)], rotation=(0, a, 0)) for k, a in enumerate((0, 60, 120))]
+              + [m.plane('impact_flat', 'xz', c, 24, 24, ht)])
+life(tr, flash, TB + .18, TB + .24, TB + .34, TB + .7, s=1.8, s_end=.8)
 
-m.save([group('root', O, [cg, co, ci] + floats + swords + pillars + flashes)], [tr.anim('play', LEN)])
+for _, ks in tr.keys.values(): ks.sort(key=lambda k: (k['channel'], k['time']))
+m.save([group('root', O, [sky_g, sky_o, sky_i, gnd_g, gnd_o] + swords + [big, flash])], [tr.anim('play', LEN)])
 print(f'{m.name}: {len(m.elements)} layers, {len(m.textures)} textures')
 
 if os.environ.get('PREVIEW'):

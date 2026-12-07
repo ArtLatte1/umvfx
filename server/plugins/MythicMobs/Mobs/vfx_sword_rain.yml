@@ -1,4 +1,4 @@
-# 검우 운반 몹: 시전자 발밑에 소환 → 모델 play 재생 → 사라짐 (명령어 없음)
+# 검우 운반 몹: 지정 지점(@TargetLocation)에 소환 → 모델 play 재생 + 그 자리 피해·파티클(VFX_sword_rain_zone) → 사라짐 (명령어 없음)
 
 VFX_SWORD_RAIN:
   Type: ARMOR_STAND
@@ -14,4 +14,5 @@ VFX_SWORD_RAIN:
   Skills:
   - model{mid=vfx_sword_rain;s=2} @self ~onSpawn
   - state{mid=vfx_sword_rain;s=play;sp=1;li=0;lo=0} @self ~onSpawn
-  - remove{delay=66} @self ~onSpawn
+  - skill{s=VFX_sword_rain_zone} @self ~onSpawn
+  - remove{delay=70} @self ~onSpawn

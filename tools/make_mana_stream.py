@@ -1,7 +1,8 @@
-# 마나 스트림 (Mana Stream) — 지팡이 끝 충전 → 섬광 → 원뿔 마나 광선 + 점선 나선 + 룬 조각 → 잔류 소용돌이 고리
+# 마나 스트림 (Mana Stream) — 지팡이 끝 충전 → 발사 마법진 → 앞으로 뻗어 나가는 광선 + 광선을 둘러싸는 룬 마법진들
 # 레퍼런스: 사용자가 준 INFERNO 'Mana Stream' 녹화 (구성만 참고, 그림은 전부 새로 생성)
-# 레이어(본): charge(지팡이 끝 빛) · motes(떠오르는 빛가루) · flash(시전 섬광) · beam(원뿔 광선 4장, Z축 둘레)
-#            helix(광선을 감는 점선 나선 2장, 회전) · ring0~3(광선 앞쪽 점선 소용돌이 고리 + 룬 조각, 순서대로 생겨 남았다 사라짐)
+# 레이어(본): charge(지팡이 끝 빛) · motes(빛가루) · flash(시전 섬광) · launch(몸 앞 발사 마법진)
+#            beam(앞으로 뻗어 나가는 원뿔 광선 4장) · head(앞으로 날아가는 광선 머리, position 키프레임)
+#            helix(광선을 감는 점선 나선) · ring0~4(머리가 지나갈 때 하나씩 열리며 광선을 둘러싸는 룬 마법진)
 # 원점 = 시전자 발밑, 앞 = -Z. 스킬에서 시전자 위치에 소환, model s=2 (1px = 0.125블록)
 # 출력: server/plugins/BetterModel/models/vfx_mana_stream.bbmodel  (애니메이션 play)
 # 실행: python3 tools/make_mana_stream.py   (numpy, Pillow 필요)
@@ -177,6 +178,28 @@ def rune_ring(seed):
         d.line([box[0], box[2]], fill=255, width=4)
     return finish(m, glow_r=8, k=.6, base=.1)
 
+def rune_circle(seed, star=6):
+    """광선을 둘러싸는 세로 마법진: 룬 띠 + 이중 고리 + 별"""
+    r = np.random.default_rng(seed)
+    m = Image.new('L', (S, S), 0); d = ImageDraw.Draw(m)
+    def P(rr, a): return (S / 2 + rr * S / 2 * math.sin(a), S / 2 - rr * S / 2 * math.cos(a))
+    def ring(rr, w): d.ellipse([S / 2 - rr * S / 2, S / 2 - rr * S / 2, S / 2 + rr * S / 2, S / 2 + rr * S / 2], outline=255, width=w)
+    for rr, w in ((.97, 7), (.86, 5), (.62, 5), (.30, 4)): ring(rr, w)
+    n = 26
+    for i in range(n):
+        a0 = i / n * 2 * math.pi
+        for _ in range(r.integers(2, 4)):
+            d.line([P(r.uniform(.875, .955), a0 + r.uniform(-.07, .07)) for _ in range(r.integers(2, 4))], fill=255, width=6)
+    if star == 6:
+        for j in range(2):
+            pts = [P(.62, j * math.pi / 3 + i * 2 * math.pi / 3) for i in range(3)]
+            d.line(pts + [pts[0]], fill=255, width=5)
+    else:
+        pts = [P(.62, i * 4 * math.pi / 5) for i in range(5)]
+        d.line(pts + [pts[0]], fill=255, width=5)
+    for i in range(24): d.line([P(.62, i * math.pi / 12), P(.68 if i % 2 else .72, i * math.pi / 12)], fill=255, width=4)
+    return finish(m, glow_r=10, k=.65, base=.1)
+
 def motes(seed):
     r = np.random.default_rng(seed)
     pts = [(r.uniform(.15, .85) * S, r.uniform(.05, .95) * S, r.uniform(4, 9)) for _ in range(26)]
@@ -199,7 +222,7 @@ def spin(tr, g, axis, deg_per_s, t0, t1, step=.25):
 os.makedirs(MODELS, exist_ok=True)
 m, tr = Model('vfx_mana_stream'), Track()
 O = [0, 0, 0]
-LEN = 2.5
+LEN = 2.4
 REL = 1.1                     # 발사 시각
 TIP = [5, 18, -1]             # 지팡이 끝 (오른손 위)
 B0 = [0, 12, -3]              # 광선 시작점 (가슴 앞)
@@ -226,33 +249,49 @@ fc = [0, 12, -4]
 flash = ball('flash', fc, 24)
 life(tr, flash, REL - .02, REL + .06, REL + .12, REL + .45, s=1.6, s_end=.9)
 
-# 3. 원뿔 광선 (Z축 둘레 4장)
+# 3. 발사 마법진 (몸 앞에 세로로 열림)
+lc = [0, 12, -5]
+launch = group('launch', lc, [m.plane('launch', 'xy', lc, 26, 26, m.tex('circle_launch', rune_circle(7, 6)))])
+spin(tr, launch, 'z', 120, REL - .3, LEN)
+tr.add(launch, kf('scale', 0, 0, 0, 0)); tr.add(launch, kf('scale', REL - .3, 0, 0, 0)); tr.add(launch, kf('scale', REL - .05, 1.05, 1.05, 1.05))
+tr.add(launch, kf('scale', REL + .05, 1.2, 1.2, 1.2)); tr.add(launch, kf('scale', REL + .85, 1.1, 1.1, 1.1)); tr.add(launch, kf('scale', REL + 1.05, 0, 0, 0))
+
+# 4. 앞으로 뻗어 나가는 원뿔 광선 (Z축 둘레 4장) — 0.3초 동안 앞으로 자라남
+ZS = 2.6; TRAVEL = .3; REACH = 32 * ZS
 ct = m.tex('cone', cone())
 bc = [B0[0], B0[1], B0[2] - 16]
 beam = group('beam', B0, [group(f'beam_r{i}', B0, [plane_fwd(m, f'beam_{i}', bc, 32, 26, ct)], rotation=(0, 0, a)) for i, a in enumerate((0, 45, 90, 135))])
-tr.add(beam, kf('scale', 0, 0, 0, 0)); tr.add(beam, kf('scale', REL, 0, 0, 0)); tr.add(beam, kf('scale', REL + .05, .5, .5, 1.2))
-tr.add(beam, kf('scale', REL + .12, 1.1, 1.1, 2.4)); tr.add(beam, kf('scale', REL + .45, 1, 1, 2.6))
-tr.add(beam, kf('scale', REL + .65, .45, .45, 2.7)); tr.add(beam, kf('scale', REL + .78, 0, 0, 2.7))
+tr.add(beam, kf('scale', 0, 0, 0, 0)); tr.add(beam, kf('scale', REL, 0, 0, 0)); tr.add(beam, kf('scale', REL + .03, .9, .9, .1))
+tr.add(beam, kf('scale', REL + TRAVEL, 1.1, 1.1, ZS)); tr.add(beam, kf('scale', REL + .75, 1, 1, ZS))
+tr.add(beam, kf('scale', REL + .9, .4, .4, ZS)); tr.add(beam, kf('scale', REL + 1.0, 0, 0, ZS))
 
-# 4. 광선을 감는 점선 나선 (2장, Z축 회전)
+# 광선 머리 (앞으로 날아가는 빛 덩어리)
+head = ball('head', B0, 16)
+tr.add(head, kf('position', 0, 0, 0, 0)); tr.add(head, kf('position', REL, 0, 0, 0)); tr.add(head, kf('position', REL + TRAVEL, 0, 0, -REACH))
+tr.add(head, kf('scale', 0, 0, 0, 0)); tr.add(head, kf('scale', REL, 0, 0, 0)); tr.add(head, kf('scale', REL + .03, 1.2, 1.2, 1.2))
+tr.add(head, kf('scale', REL + TRAVEL, 1.4, 1.4, 1.4)); tr.add(head, kf('scale', REL + TRAVEL + .2, 0, 0, 0))
+
+# 5. 광선을 감는 점선 나선 (2장, Z축 회전)
 hx = [m.tex('helix_a', helix(0)), m.tex('helix_b', helix(1.3))]
 helix_g = group('helix', B0, [group(f'helix_r{i}', B0, [plane_fwd(m, f'helix_{i}', bc, 32, 26, hx[i])], rotation=(0, 0, a)) for i, a in enumerate((0, 90))])
-spin(tr, helix_g, 'z', -540, REL, REL + 1.0)
-tr.add(helix_g, kf('scale', 0, 0, 0, 0)); tr.add(helix_g, kf('scale', REL + .02, 0, 0, 0)); tr.add(helix_g, kf('scale', REL + .1, 1.1, 1.1, 2.2))
-tr.add(helix_g, kf('scale', REL + .55, 1.25, 1.25, 2.7)); tr.add(helix_g, kf('scale', REL + .85, 0, 0, 2.8))
+spin(tr, helix_g, 'z', -540, REL, REL + 1.1)
+tr.add(helix_g, kf('scale', 0, 0, 0, 0)); tr.add(helix_g, kf('scale', REL + .02, 0, 0, 0)); tr.add(helix_g, kf('scale', REL + TRAVEL, 1.15, 1.15, ZS))
+tr.add(helix_g, kf('scale', REL + .7, 1.25, 1.25, ZS)); tr.add(helix_g, kf('scale', REL + .95, 0, 0, ZS))
 
-# 5. 앞쪽 점선 소용돌이 고리 + 룬 조각 (순서대로 생겨 남았다가 사라짐)
+# 6. 광선을 둘러싸는 룬 마법진 — 머리가 지나가는 순간 하나씩 열림
+circ_tex = [m.tex('circle_a', rune_circle(11, 6)), m.tex('circle_b', rune_circle(12, 5))]
 rings = []
-for i, (z, size) in enumerate(((-16, 14), (-30, 20), (-46, 26), (-62, 30))):
-    rc = [0, 12, z]
-    g = group(f'ring{i}', rc, [m.plane(f'ring{i}', 'xy', rc, size, size, m.tex(f'ring_{i % 2}', rune_ring(i % 2 * 2.1)))])
-    t0 = REL + .04 + i * .05
-    spin(tr, g, 'z', 220 if i % 2 else -260, t0, LEN)
-    tr.add(g, kf('scale', 0, 0, 0, 0)); tr.add(g, kf('scale', t0, 0, 0, 0)); tr.add(g, kf('scale', t0 + .1, .8, .8, .8))
-    tr.add(g, kf('scale', t0 + .7, 1.15, 1.15, 1.15)); tr.add(g, kf('scale', t0 + 1.0, 1.35, 1.35, 1.35)); tr.add(g, kf('scale', min(LEN, t0 + 1.2), 0, 0, 0))
+for i, (z, size) in enumerate(((-18, 15), (-34, 20), (-50, 24), (-66, 28), (-80, 31))):
+    rc = [0, B0[1], z]
+    g = group(f'ring{i}', rc, [m.plane(f'ring{i}', 'xy', rc, size, size, circ_tex[i % 2])])
+    t0 = REL + TRAVEL * (abs(z) - 3) / REACH
+    spin(tr, g, 'z', 200 if i % 2 else -200, t0, LEN)
+    tr.add(g, kf('scale', 0, 0, 0, 0)); tr.add(g, kf('scale', t0, 0, 0, 0)); tr.add(g, kf('scale', t0 + .06, 1.25, 1.25, 1.25))
+    tr.add(g, kf('scale', t0 + .14, 1, 1, 1)); tr.add(g, kf('scale', REL + .85, 1.02, 1.02, 1.02))
+    tr.add(g, kf('scale', REL + 1.05, 1.3, 1.3, 1.3)); tr.add(g, kf('scale', REL + 1.15, 0, 0, 0))
     rings.append(g)
 
-m.save([group('root', O, [charge, mote_g, flash, beam, helix_g] + rings)], [tr.anim('play', LEN)])
+m.save([group('root', O, [charge, mote_g, flash, launch, beam, head, helix_g] + rings)], [tr.anim('play', LEN)])
 print(f'{m.name}: {len(m.elements)} layers, {len(m.textures)} textures')
 
 if os.environ.get('PREVIEW'):

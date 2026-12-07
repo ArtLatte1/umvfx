@@ -1,27 +1,27 @@
 # 검우 (Sword Rain) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
 # 모델: vfx_sword_rain (tools/make_sword_rain.py), 운반 몹: Mobs/vfx_sword_rain.yml
-# 흐름: 0~0.4초 시전자 발밑에 대형 룬 마법진 → 가장자리 룬 고리 떠오름 → 0.45~1.9초 룬 고리 두른 수정 검 16자루가 사선으로 쏟아짐
-#       → 1.75/2.05초 거대 수정 기둥 2개 꽂힘 → 3.2초 소멸.  주변 반경 4블록 지속 피해
-# 테스트: /mm test cast VFX_sword_rain
+# 흐름: 바라보는 지점 8블록 위 하늘에 룬 마법진 → 0.4~2.4초 수정 검 64자루가 그 지점으로 수직 낙하 → 2.35초 거대 검 → 3.4초 소멸
+# 테스트: 땅을 바라보고 /mm test cast VFX_sword_rain
 
 VFX_sword_rain:
   Cooldown: 0
   Skills:
-  - summon{type=VFX_SWORD_RAIN;amount=1} @SelfLocation{fo=0;so=0;y=0}
+  - summon{type=VFX_SWORD_RAIN;amount=1} @TargetLocation
   - sound{s=block.beacon.activate;v=.7;p=1.4} @self
   - sound{s=block.amethyst_block.resonate;v=1;p=.8} @self
-  - effect:particles{p=enchant;a=80;hs=3.5;vs=.2;s=1;y=.3} @self
-  - delay 9
-  - sound{s=item.trident.throw;v=.8;p=1.6;repeat=7;repeatInterval=4} @self
-  - sound{s=block.amethyst_block.break;v=.8;p=1.4;repeat=7;repeatInterval=4} @self
-  - damage{a=2;repeat=7;repeatInterval=4} @EntitiesInRadius{r=4.5}
-  - effect:particles{p=end_rod;a=12;hs=3;vs=.3;s=.08;y=.3;repeat=7;repeatInterval=4} @self
-  - effect:particles{p=electric_spark;a=15;hs=3;vs=.2;s=.3;y=.2;repeat=7;repeatInterval=4} @self
-  - delay 26
+
+# 운반 몹(지정 지점)이 실행: 지점 반경 2.5블록에 낙하 피해와 효과
+VFX_sword_rain_zone:
+  Skills:
+  - effect:particles{p=enchant;a=60;hs=2;vs=.3;s=1;y=7.5} @self
+  - delay 8
+  - sound{s=item.trident.throw;v=.9;p=1.7;repeat=19;repeatInterval=2} @self
+  - sound{s=block.amethyst_block.break;v=.8;p=1.5;repeat=9;repeatInterval=4} @self
+  - damage{a=1.5;repeat=9;repeatInterval=4} @EntitiesInRadius{r=2.5}
+  - effect:particles{p=end_rod;a=6;hs=1.8;vs=.2;s=.06;y=.2;repeat=19;repeatInterval=2} @self
+  - effect:particles{p=electric_spark;a=8;hs=1.8;vs=.1;s=.3;y=.1;repeat=19;repeatInterval=2} @self
+  - delay 39
   - sound{s=entity.generic.explode;v=.6;p=1.6} @self
   - sound{s=block.glass.break;v=1;p=.7} @self
-  - damage{a=6} @EntitiesInRadius{r=4.5}
-  - effect:particles{p=end_rod;a=60;hs=3;vs=1.5;s=.2;y=.5} @self
-  - delay 6
-  - sound{s=block.glass.break;v=1;p=.9} @self
-  - effect:particles{p=end_rod;a=40;hs=3;vs=1.5;s=.15;y=.5} @self
+  - damage{a=8} @EntitiesInRadius{r=3}
+  - effect:particles{p=end_rod;a=50;hs=1.5;vs=1.5;s=.2;y=.5} @self

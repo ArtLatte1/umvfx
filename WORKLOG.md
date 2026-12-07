@@ -3,6 +3,7 @@
 형식: `- [날짜 시각] [Claude|Codex] 진행 중/완료 — 무엇 · 바뀐 파일 · 테스트 명령 · 남은 문제`
 "진행 중"인 영역은 상대가 건드리지 않습니다. 끝나면 "완료"로 바꾸고 push.
 
+- [2026-12-07 22:30] [Claude] 완료 — 사용자 피드백으로 재작업. 마나 스트림: 앞으로 뻗어 나가는 광선 + 머리(position) + 지나갈 때 열리는 룬 마법진 5개 + 발사 마법진. 검우: @TargetLocation 지점 위 하늘 마법진에서 검 64자루 수직 낙하(본 16개 재사용) + 거대 검, 피해는 운반 몹이 지점 기준으로 (`VFX_sword_rain_zone`)
 - [2026-12-07 21:55] [Claude] 완료 — 검우 (Sword Rain) · `tools/make_sword_rain.py`, `vfx_sword_rain.bbmodel`, `Skills/Mobs vfx_sword_rain.yml` · `/mm test cast VFX_sword_rain` · 검 낙하는 기울인 본 안에서 position 키프레임(로컬 Y)으로 처리, 인게임 방향 확인 필요
 - [2026-12-07 21:30] [Claude] 완료 — MagicSpells 4.0-Beta-17 jar를 Modrinth에서 받아 `vfx-server/plugins`에 넣음 (해시 확인). 서버 재시작 필요
 - [2026-12-07 16:00] [Claude] 완료 — 마나 스트림 (Mana Stream) · `tools/make_mana_stream.py`, `vfx_mana_stream.bbmodel`, `Skills/Mobs vfx_mana.yml` · `/mm test cast VFX_mana_stream` · 광선 방향(앞=-Z) 인게임 확인 필요. 참고: Z축 세로판('yz')은 동쪽 면 UV를 뒤집어야 양쪽에서 같은 방향으로 보임 (청류검 pierce는 아직 미적용)
