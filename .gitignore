@@ -35,3 +35,5 @@ server/_unused/
 server/boot-*.txt
 plugin/*/build/
 !server/plugins_custom/*.jar
+
+__pycache__/
