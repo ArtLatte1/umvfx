@@ -1,4 +1,4 @@
-# 3서클 · 근접 무기 기술 · 화염 뇌전 일섬 (FlameLightningSlash) — 화염 뇌전 대검 우클릭 (UmvfxCaster item-skills, 쿨타임 6초)
+# 3서클 · 근접 무기 기술 · 화염 뇌전 일섬 (FlameLightningSlash) — 화염 뇌전 대검 우클릭 (UmvfxCaster item-skills, 쿨타임 1초)
 # 모델: tools/make_flame_lightning.py (vfx_flsl_cast / vfx_flsl_wave / vfx_flsl_hit), 몹: Mobs/vfx_flame_lightning.yml
 # 흐름: 발밑 황금 3서클 마법진 + 앞에서 화염·뇌전 베기 교차 → 초승달 참격파가 14블록 앞으로 날아감
 #       (적을 관통하며 맞은 적마다 피해 14 · 화상 · 넉백) → 끝에서 작은 화염 폭발

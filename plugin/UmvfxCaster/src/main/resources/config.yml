@@ -17,4 +17,4 @@ casters:
 item-skills:
   FlameLightningBlade:
     skill: 'FlameLightningSlash'
-    cooldown-ticks: 120
+    cooldown-ticks: 20
