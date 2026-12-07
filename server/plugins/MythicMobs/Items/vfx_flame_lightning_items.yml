@@ -1,0 +1,27 @@
+# ==============================================================================
+# [MythicMobs Item] 화염 뇌전 대검 (테스트 및 실전 장착용 무기)  — 사용자 제공 파일, umvfx 규칙에 맞춰 이름만 vfx_*.yml 로
+# 설치 경로: plugins/MythicMobs/Items/vfx_flame_lightning_items.yml  (sync_to_server.bat 이 복사)
+# 지급 명령어: /mm items get FlameLightningBlade
+# 사용 방법: 무기를 들고 우클릭(Right-Click) 시 화염 뇌전 일섬 시전
+#   ※ 이 서버엔 MythicCrucible이 없어서 아래 Skills(~onUse)는 동작하지 않습니다.
+#     우클릭 시전은 UmvfxCaster 플러그인이 대신합니다 (plugin/UmvfxCaster config.yml → item-skills.FlameLightningBlade, 쿨타임 6초).
+# ==============================================================================
+
+FlameLightningBlade:
+  Id: NETHERITE_SWORD
+  Display: '&6&l[신화] &c화염 &b뇌전 &f대검'
+  Lore:
+  - '&7화염과 뇌전의 기운이 깃든 대검입니다.'
+  - ''
+  - '&e[우클릭] &6화염 뇌전 일섬 &7(쿨타임 6초)'
+  - '&8 - 발밑에 황금 마법진을 전개하고 전방에'
+  - '&8   거대한 화염·뇌전 참격을 날려 적을 튕겨냅니다.'
+  Enchantments:
+  - SHARPNESS:5
+  - FIRE_ASPECT:2
+  - UNBREAKING:3
+  Options:
+    Unbreakable: true
+    HideFlags: true
+  Skills:
+  - skill{s=FlameLightningSlash} @Self ~onUse
