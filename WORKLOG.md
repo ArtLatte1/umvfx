@@ -3,6 +3,7 @@
 형식: `- [날짜 시각] [Claude|Codex] 진행 중/완료 — 무엇 · 바뀐 파일 · 테스트 명령 · 남은 문제`
 "진행 중"인 영역은 상대가 건드리지 않습니다. 끝나면 "완료"로 바꾸고 push.
 
+- [2026-12-08 00:30] [Claude] 완료 — 사용자 제공 화염 뇌전 대검(FlameLightningBlade) 적용: 없던 스킬 `FlameLightningSlash` 제작(황금 3서클 마법진·교차 베기·관통 참격파·넉백, `tools/make_flame_lightning.py`), Items 폴더 동기화 추가, **UmvfxCaster에 item-skills(MythicMobs 아이템 우클릭 → 스킬) 추가** — Crucible 없이 아이템 스킬. 플러그인 jar 교체라 서버 재시작 필요
 - [2026-12-08 00:40] [Claude] 완료 — 마법 7종 재제작 (비전 창·서리 파동·영혼 베기·번개 / 불꽃 폭발·빙결 연사 / 대규모 섬멸): 서클 기준 + E 마법진 + spritefx 픽셀 플립북. `tools/make_spells_v2.py`, `tools/bbm.py`, `tools/flipbook.py`, `vfx_specs/`, `Mobs/vfx_spells_v2.yml`, 스킬 7개 덮어씀. 옛 `VFX_ANNIHILATION_FX`는 빈 몹으로. AGENTS.md 12장
 - [2026-12-08 00:05] [Claude] 완료 — 외부 스킬 16개를 `.claude/skills/`에 추가 (spritefx, game-vfx, vfx-realtime, pixel-art(-sprites), pixel-art-animator, sprite-forge, blockbench-* 9개). 출처·라이선스·주의: `.claude/skills/THIRD_PARTY.md`, AGENTS.md 11장
 - [2026-12-07 23:55] [Claude] 완료 — 마법진 E 스타일 확정(픽셀 + 빛 판) · `circle_lib.e_circle/e_glow/quantize_alpha` · 1서클 캐스트, 마나 스트림, 검우, 비전 돔 마법진 교체 · AGENTS.md 10장 규칙 갱신

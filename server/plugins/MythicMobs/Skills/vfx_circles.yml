@@ -36,6 +36,9 @@ VFX_C3_ember_nova:
 VFX_C3_glacial_barrage:
   Skills:
   - skill{s=VFX_glacial_barrage} @self
+VFX_C3_flame_lightning_slash:   # 무기 기술 (화염 뇌전 대검 우클릭)
+  Skills:
+  - skill{s=FlameLightningSlash} @self
 
 # ---- 4서클 (대마법) ----
 VFX_C4_sword_rain:

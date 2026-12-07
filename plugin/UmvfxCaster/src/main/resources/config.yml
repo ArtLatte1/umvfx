@@ -11,3 +11,10 @@ casters:
     min-charge-ticks: 16
     full-charge-ticks: 32
     cooldown-ticks: 40
+
+# MythicMobs 아이템 우클릭 → 스킬 (MythicCrucible 없이 아이템 스킬 쓰기)
+# 키 = MythicMobs 아이템 이름 (Items/*.yml 의 최상위 이름), skill = 시전할 MythicMobs 스킬
+item-skills:
+  FlameLightningBlade:
+    skill: 'FlameLightningSlash'
+    cooldown-ticks: 120

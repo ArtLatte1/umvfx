@@ -18,6 +18,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -38,6 +41,10 @@ public final class UmvfxCaster extends JavaPlugin implements Listener {
     record Caster(String id, String name, String itemModel, String skill, int minTicks, int fullTicks, int cooldownTicks) {}
 
     private final Map<String, Caster> casters = new LinkedHashMap<>();
+    // MythicMobs 아이템 우클릭 → 스킬 (Crucible 없이 아이템 스킬 쓰기). key = MythicMobs 아이템 이름
+    private record ItemSkill(String skill, int cooldownTicks) {}
+    private final Map<String, ItemSkill> itemSkills = new LinkedHashMap<>();
+    private final Map<String, Long> itemCooldown = new java.util.HashMap<>();
     private final Map<UUID, Long> cooldownUntil = new HashMap<>();
     private NamespacedKey idKey;
 
@@ -68,6 +75,16 @@ public final class UmvfxCaster extends JavaPlugin implements Listener {
                     c.getInt("full-charge-ticks", 32),
                     c.getInt("cooldown-ticks", 40)));
         }
+        itemSkills.clear();
+        ConfigurationSection is = getConfig().getConfigurationSection("item-skills");
+        if (is != null) {
+            for (String type : is.getKeys(false)) {
+                ConfigurationSection c = is.getConfigurationSection(type);
+                if (c == null || c.getString("skill", "").isEmpty()) continue;
+                itemSkills.put(type, new ItemSkill(c.getString("skill"), c.getInt("cooldown-ticks", 40)));
+            }
+        }
+        getLogger().info("Item skills: " + itemSkills.keySet());
     }
 
     // ---------------- 아이템 ----------------
@@ -122,6 +139,33 @@ public final class UmvfxCaster extends JavaPlugin implements Listener {
         if (!ok) getLogger().warning("MythicMobs skill not cast (missing or blocked): " + c.skill());
     }
 
+    // MythicMobs 아이템을 들고 우클릭 → config item-skills 에 등록된 스킬 시전 (쿨타임은 아이템별)
+    @EventHandler
+    public void onInteract(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (itemSkills.isEmpty()) return;
+        ItemStack item = e.getItem();
+        if (item == null || item.getType().isAir()) return;
+        String type;
+        try { type = MythicBukkit.inst().getItemManager().getMythicTypeFromItem(item); }
+        catch (Throwable t) { return; }
+        if (type == null) return;
+        ItemSkill is = itemSkills.get(type);
+        if (is == null) return;
+        Player p = e.getPlayer();
+        long now = p.getWorld().getFullTime();
+        String key = p.getUniqueId() + ":" + type;
+        Long until = itemCooldown.get(key);
+        if (until != null && now < until) {
+            p.sendActionBar(Component.text("재사용 대기 " + String.format("%.1f", (until - now) / 20.0) + "초", NamedTextColor.RED));
+            return;
+        }
+        itemCooldown.put(key, now + is.cooldownTicks());
+        boolean ok = MythicBukkit.inst().getAPIHelper().castSkill(p, is.skill());
+        if (!ok) getLogger().warning("MythicMobs skill not cast (missing or blocked): " + is.skill());
+    }
+
     @EventHandler
     public void onConsume(PlayerItemConsumeEvent e) {
         if (casterOf(e.getItem()) != null) e.setCancelled(true);
@@ -130,6 +174,8 @@ public final class UmvfxCaster extends JavaPlugin implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         cooldownUntil.remove(e.getPlayer().getUniqueId());
+        String prefix = e.getPlayer().getUniqueId() + ":";
+        itemCooldown.keySet().removeIf(k -> k.startsWith(prefix));
     }
 
     private void tickCharging() {

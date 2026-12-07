@@ -1,0 +1,24 @@
+# 화염 뇌전 일섬 운반·탄환 몹 (명령어 없음)
+VFX_FLSL_CAST:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_flsl_cast;s=2} @self ~onSpawn
+  - state{mid=vfx_flsl_cast;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=21} @self ~onSpawn
+
+VFX_FLSL_WAVE:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_flsl_wave;s=2} @self ~onSpawn
+  - state{mid=vfx_flsl_wave;s=idle;li=0;lo=0} @self ~onSpawn
+  - remove{delay=40} @self ~onSpawn
+
+VFX_FLSL_HIT:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_flsl_hit;s=2} @self ~onSpawn
+  - state{mid=vfx_flsl_hit;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=16} @self ~onSpawn
