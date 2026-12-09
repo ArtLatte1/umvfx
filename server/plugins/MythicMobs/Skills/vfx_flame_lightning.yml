@@ -1,0 +1,34 @@
+# 3서클 · 근접 무기 기술 · 화염 뇌전 일섬 (FlameLightningSlash) — 화염 뇌전 대검 우클릭 (UmvfxCaster item-skills, 쿨타임 1초)
+# 모델: tools/make_flame_lightning.py (vfx_flsl_cast / vfx_flsl_wave / vfx_flsl_hit), 몹: Mobs/vfx_flame_lightning.yml
+# 흐름: 발밑 황금 3서클 마법진 + 앞에서 화염·뇌전 베기 교차 → 초승달 참격파가 14블록 앞으로 날아감
+#       (적을 관통하며 맞은 적마다 피해 14 · 화상 · 넉백) → 끝에서 작은 화염 폭발
+# 테스트: /mm test cast FlameLightningSlash   또는   /mm items get FlameLightningBlade 후 우클릭
+
+FlameLightningSlash:
+  Cooldown: 0
+  Skills:
+  - summon{type=VFX_FLSL_CAST;amount=1} @SelfLocation{fo=0;so=0;y=0}
+  - sound{s=entity.player.attack.sweep;v=1;p=.7} @self
+  - sound{s=entity.blaze.shoot;v=.8;p=.9} @self
+  - sound{s=entity.lightning_bolt.impact;v=.6;p=1.6} @self
+  - delay 3
+  - sound{s=item.trident.riptide_3;v=.8;p=1.4} @self
+  - projectile{bulletType=MOB;mob=VFX_FLSL_WAVE;bmd=true;byo=0;bfo=0;v=18;i=1;mr=14;syo=1.0;sfo=1.5;hR=2.2;vR=1.2;sE=false;hp=true;hnp=true;onTick=FlameLightningSlash_tick;onHit=FlameLightningSlash_hit;onEnd=FlameLightningSlash_end} @Forward{f=14;lockpitch=true}
+
+FlameLightningSlash_tick:
+  Skills:
+  - effect:particles{p=flame;a=4;hs=1.2;vs=.2;s=.02} @origin
+  - effect:particles{p=electric_spark;a=2;hs=1.2;vs=.2;s=.2} @origin
+
+FlameLightningSlash_hit:
+  Skills:
+  - damage{a=14}
+  - ignite{ticks=60}
+  - throw{velocity=6;velocityY=2.5}
+  - effect:particles{p=lava;a=4;hs=.3;vs=.3;s=.1;y=1}
+  - sound{s=entity.lightning_bolt.impact;v=.6;p=1.8}
+
+FlameLightningSlash_end:
+  Skills:
+  - summon{type=VFX_FLSL_HIT;amount=1} @origin
+  - sound{s=entity.generic.explode;v=.6;p=1.5} @origin

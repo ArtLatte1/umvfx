@@ -1,0 +1,26 @@
+# 3서클 · 설치형(전방 지점)
+# 비전 돔 (Arcane Dome) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
+# 모델: vfx_arcane_dome (tools/make_arcane_dome.py), 운반 몹: Mobs/vfx_arcane.yml
+# 흐름: 0~0.3초 바닥 마법진 펼쳐짐 → 0.3초 빛기둥·섬광 → 반구 결계가 부풀며 파편 폭발·충격파 → 1.4초 유지 후 소멸
+# 테스트: /mm test cast VFX_arcane_dome
+
+VFX_arcane_dome:
+  Cooldown: 0
+  Skills:
+  - summon{type=VFX_ARCANE_DOME;amount=1} @Forward{f=6;lockpitch=true}
+  - sound{s=block.beacon.activate;v=.8;p=1.6} @self
+  - sound{s=block.amethyst_block.resonate;v=1;p=1.2} @self
+  - effect:particles{p=enchant;a=60;hs=2;vs=.2;s=1;y=.3} @Forward{f=6;lockpitch=true}
+  - delay 6
+  - sound{s=block.respawn_anchor.charge;v=.7;p=1.8} @self
+  - sound{s=entity.firework_rocket.blast;v=1;p=1.3} @self
+  - sound{s=block.amethyst_block.break;v=1;p=1.5} @self
+  - damage{a=9} @EntitiesInCone{a=35;r=9}
+  - effect:particles{p=end_rod;a=45;hs=1.2;vs=1.6;s=.18;y=1} @Forward{f=6;lockpitch=true}
+  - effect:particles{p=electric_spark;a=60;hs=2;vs=1.2;s=.5;y=.8} @Forward{f=6;lockpitch=true}
+  - effect:particles{p=firework;a=25;hs=.6;vs=1;s=.25;y=1.2} @Forward{f=6;lockpitch=true}
+  - delay 8
+  - effect:particles{p=end_rod;a=20;hs=2.2;vs=1.4;s=.03;y=1.2} @Forward{f=6;lockpitch=true}
+  - delay 10
+  - effect:particles{p=end_rod;a=20;hs=2.2;vs=1.4;s=.03;y=1.2} @Forward{f=6;lockpitch=true}
+  - sound{s=block.beacon.deactivate;v=.6;p=1.6} @self

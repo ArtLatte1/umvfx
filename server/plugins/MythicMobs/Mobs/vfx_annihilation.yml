@@ -1,0 +1,15 @@
+# (구버전) 대규모 섬멸 운반 몹 — 2026-12-08 재제작으로 VFX_C5_ANNIHILATION(Mobs/vfx_spells_v2.yml)로 대체됨.
+# 예전 소환 경로가 남아 있어도 오류가 나지 않도록 바로 사라지게만 둠.
+VFX_ANNIHILATION_FX:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    HasGravity: false
+    Marker: true
+    Collidable: false
+    Despawn: true
+    PreventOtherDrops: true
+  Skills:
+  - remove{delay=1} @self ~onSpawn

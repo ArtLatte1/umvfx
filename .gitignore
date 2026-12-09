@@ -26,6 +26,9 @@ server/plugins/MythicMobs/Skills/*
 !server/plugins/MythicMobs/Skills/vfx_*.yml
 server/plugins/MythicMobs/Mobs/*
 !server/plugins/MythicMobs/Mobs/vfx_*.yml
+!server/plugins/MythicMobs/Items/
+server/plugins/MythicMobs/Items/*
+!server/plugins/MythicMobs/Items/vfx_*.yml
 server/plugins/ModelEngine/*
 !server/plugins/ModelEngine/blueprints/
 server/plugins/BetterModel/*
@@ -33,3 +36,8 @@ server/plugins/BetterModel/*
 !server/plugins/BetterModel/config.yml
 server/_unused/
 server/boot-*.txt
+plugin/*/build/
+!server/plugins_custom/*.jar
+
+__pycache__/
+build/

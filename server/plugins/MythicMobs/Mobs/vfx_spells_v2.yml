@@ -1,0 +1,100 @@
+# 마법 7종 재제작용 운반·탄환 몹 (tools/make_spells_v2.py 모델). 명령어 없음
+
+
+VFX_C2_LANCE_CAST:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c2_lance_cast;s=2} @self ~onSpawn
+  - state{mid=vfx_c2_lance_cast;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=19} @self ~onSpawn
+
+VFX_C2_LANCE_BULLET:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c2_lance;s=2} @self ~onSpawn
+  - state{mid=vfx_c2_lance;s=idle;li=0;lo=0} @self ~onSpawn
+  - remove{delay=60} @self ~onSpawn
+
+VFX_C2_LANCE_HIT:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c2_lance_hit;s=2} @self ~onSpawn
+  - state{mid=vfx_c2_lance_hit;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=10} @self ~onSpawn
+
+VFX_C2_FROST_GROUND:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c2_frost_ground;s=2} @self ~onSpawn
+  - state{mid=vfx_c2_frost_ground;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=27} @self ~onSpawn
+
+VFX_C2_FROST_BURST:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c2_frost_burst;s=2} @self ~onSpawn
+  - state{mid=vfx_c2_frost_burst;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=30} @self ~onSpawn
+
+VFX_C2_SOUL_SLASH:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c2_soul_slash;s=2} @self ~onSpawn
+  - state{mid=vfx_c2_soul_slash;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=15} @self ~onSpawn
+
+VFX_C2_THUNDER:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c2_thunder;s=2} @self ~onSpawn
+  - state{mid=vfx_c2_thunder;s=play;li=0;lo=0} @self ~onSpawn
+  - skill{s=VFX_thunder_zone} @self ~onSpawn
+  - remove{delay=35} @self ~onSpawn
+
+VFX_C3_EMBER_NOVA:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c3_ember_nova;s=2} @self ~onSpawn
+  - state{mid=vfx_c3_ember_nova;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=55} @self ~onSpawn
+
+VFX_C3_GLACIAL_CAST:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c3_glacial_cast;s=2} @self ~onSpawn
+  - state{mid=vfx_c3_glacial_cast;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=39} @self ~onSpawn
+
+VFX_C3_ICE_SHARD:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c3_ice_shard;s=2} @self ~onSpawn
+  - state{mid=vfx_c3_ice_shard;s=idle;li=0;lo=0} @self ~onSpawn
+  - remove{delay=60} @self ~onSpawn
+
+VFX_C3_ICE_HIT:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c3_ice_hit;s=2} @self ~onSpawn
+  - state{mid=vfx_c3_ice_hit;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=14} @self ~onSpawn
+
+VFX_C5_ANNIHILATION:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c5_annihilation;s=2} @self ~onSpawn
+  - state{mid=vfx_c5_annihilation;s=play;li=0;lo=0} @self ~onSpawn
+  - skill{s=VFX_annihilation_zone} @self ~onSpawn
+  - remove{delay=132} @self ~onSpawn

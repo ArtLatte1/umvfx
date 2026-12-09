@@ -19,6 +19,7 @@ VFX 테스트 서버 (Paper 1.21.4 + MythicMobs 5.13.0)
    /mm test cast VFX_ember_nova   (화염 폭발, 주변 플레이어 범위 공격)
    /mm test cast VFX_glacial_barrage (빙결 포격)
    /mm mobs spawn VFX_SkillWarden (실전 패턴 확인용 보스)
+   /mm mobs spawn VFX_Carrier     (CARRIER 보스, 리소스팩 VFX_Glow도 켜기)
 
 `VFX_SkillWarden`은 새 공격 3종을 주기적으로 사용하는 예시 보스입니다. 스킬 설정은 `plugins/MythicMobs/Mobs/vfx_skill_warden.yml`에서 바꿀 수 있습니다.
 

@@ -1,0 +1,52 @@
+# 1서클 투사체 마법용 몹 (명령어 없음)
+#  - VFX_C1_CAST_*   : 화면 앞 1서클 마법진 (시전자 발밑에 소환, 시전자 방향)
+#  - VFX_C1_*_BULLET : projectile{bulletType=MOB} 탄환. 모델 idle 반복, 투사체가 끝나면 MythicMobs가 제거 (안전용 remove 3초)
+#  - VFX_C1_*_BOOM   : 착탄 폭발 (투사체 끝 위치 @origin 에 소환)
+
+VFX_C1_CAST_EMBER:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c1_cast_ember;s=2} @self ~onSpawn
+  - state{mid=vfx_c1_cast_ember;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=13} @self ~onSpawn
+
+VFX_C1_CAST_VOID:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c1_cast_void;s=2} @self ~onSpawn
+  - state{mid=vfx_c1_cast_void;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=13} @self ~onSpawn
+
+VFX_C1_FIREBALL_BULLET:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c1_fireball;s=1.2} @self ~onSpawn
+  - state{mid=vfx_c1_fireball;s=idle;li=0;lo=0} @self ~onSpawn
+  - remove{delay=60} @self ~onSpawn
+
+VFX_C1_FIREBALL_BOOM:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c1_fireball_boom;s=1.5} @self ~onSpawn
+  - state{mid=vfx_c1_fireball_boom;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=14} @self ~onSpawn
+
+VFX_C1_VOID_BULLET:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c1_void_orb;s=1.2} @self ~onSpawn
+  - state{mid=vfx_c1_void_orb;s=idle;li=0;lo=0} @self ~onSpawn
+  - remove{delay=80} @self ~onSpawn
+
+VFX_C1_VOID_BOOM:
+  Type: ARMOR_STAND
+  Options: { Invisible: true, Invincible: true, Silent: true, HasGravity: false, Marker: true, Collidable: false, Despawn: true, PreventOtherDrops: true }
+  Skills:
+  - model{mid=vfx_c1_void_burst;s=1.5} @self ~onSpawn
+  - state{mid=vfx_c1_void_burst;s=play;li=0;lo=0} @self ~onSpawn
+  - remove{delay=16} @self ~onSpawn

@@ -1,0 +1,20 @@
+# 시전 아이템 목록
+# item-model      : 리소스팩 VFX_Glow 의 아이템 모델 (assets/umvfx/items/<이름>.json)
+# skill           : 손을 뗄 때 발동할 MythicMobs 스킬 (power = 충전 비율 0~1)
+# min-charge-ticks: 이보다 짧게 누르면 발동 안 함 (20틱 = 1초)
+# full-charge-ticks: 최대 충전 (마법진이 다 감기는 시점과 맞춤)
+casters:
+  arcane:
+    name: '비전 시전구'
+    item-model: 'umvfx:arcane_arm'
+    skill: 'VFX_arcane_lance'
+    min-charge-ticks: 16
+    full-charge-ticks: 32
+    cooldown-ticks: 40
+
+# MythicMobs 아이템 우클릭 → 스킬 (MythicCrucible 없이 아이템 스킬 쓰기)
+# 키 = MythicMobs 아이템 이름 (Items/*.yml 의 최상위 이름), skill = 시전할 MythicMobs 스킬
+item-skills:
+  FlameLightningBlade:
+    skill: 'FlameLightningSlash'
+    cooldown-ticks: 20

@@ -1,0 +1,51 @@
+# 서클별 마법 목록 (AGENTS.md 10장). 2026-12-08: 2·3·5서클 7종을 서클 기준 + E 마법진 + 픽셀 프레임 애니로 재제작 (tools/make_spells_v2.py). 원래 스킬 ID는 그대로 두고 VFX_C<서클>_<이름> 별칭으로 묶음
+# 테스트 예: /mm test cast VFX_C3_mana_stream
+
+# ---- 1서클 (기본) ----
+VFX_C1_fireball:
+  Skills:
+  - skill{s=VFX_fireball} @self
+VFX_C1_void_orb:
+  Skills:
+  - skill{s=VFX_void_orb} @self
+
+# ---- 2서클 (응용) ----
+VFX_C2_arcane_lance:
+  Skills:
+  - skill{s=VFX_arcane_lance} @self
+VFX_C2_frost_wave:
+  Skills:
+  - skill{s=VFX_frost_wave} @self
+VFX_C2_soul_slash:
+  Skills:
+  - skill{s=VFX_soul_slash} @self
+VFX_C2_thunder:
+  Skills:
+  - skill{s=VFX_thunder} @self
+
+# ---- 3서클 (상급) ----
+VFX_C3_mana_stream:
+  Skills:
+  - skill{s=VFX_mana_stream} @self
+VFX_C3_arcane_dome:
+  Skills:
+  - skill{s=VFX_arcane_dome} @self
+VFX_C3_ember_nova:
+  Skills:
+  - skill{s=VFX_ember_nova} @self
+VFX_C3_glacial_barrage:
+  Skills:
+  - skill{s=VFX_glacial_barrage} @self
+VFX_C3_flame_lightning_slash:   # 무기 기술 (화염 뇌전 대검 우클릭)
+  Skills:
+  - skill{s=FlameLightningSlash} @self
+
+# ---- 4서클 (대마법) ----
+VFX_C4_sword_rain:
+  Skills:
+  - skill{s=VFX_sword_rain} @self
+
+# ---- 5서클 (광역 섬멸) ----
+VFX_C5_annihilation:
+  Skills:
+  - skill{s=VFX_annihilation} @self

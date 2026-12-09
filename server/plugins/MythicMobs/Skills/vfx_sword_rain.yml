@@ -1,0 +1,36 @@
+# 4서클 · 설치형(지정 지점)
+# 검우 (Sword Rain) · BetterModel 레이어 모델 + MythicMobs (명령어 없음)
+# 모델: vfx_sword_rain (tools/make_sword_rain.py), 운반 몹: Mobs/vfx_sword_rain.yml
+# 흐름 (약 7초): 바라보는 지점 바닥과 8블록 위 하늘에 룬 마법진이 그려짐 → 1.0~5.4초 하늘 마법진에서 수정 검 30자루가 나와 반경 4블록에 꽂혔다가 결정 조각으로 부서짐
+#               → 5.4초 거대 검 → 6.0초부터 마법진이 바깥부터 깎이며 빛가루를 남기고 사라짐
+# 테스트: 땅을 바라보고 /mm test cast VFX_sword_rain
+
+VFX_sword_rain:
+  Cooldown: 0
+  Skills:
+  - summon{type=VFX_SWORD_RAIN;amount=1} @TargetLocation
+  - sound{s=block.beacon.activate;v=.7;p=1.4} @self
+  - sound{s=block.amethyst_block.resonate;v=1;p=.8} @self
+
+# 운반 몹(지정 지점)이 실행: 반경 5블록 낙하 피해·효과 (파티클은 과하지 않게)
+VFX_sword_rain_zone:
+  Skills:
+  - effect:particles{p=enchant;a=60;hs=4;vs=.3;s=1;y=7.5} @self
+  - sound{s=block.enchantment_table.use;v=1;p=1.2} @self
+  - delay 24
+  - sound{s=item.trident.throw;v=.7;p=1.7;repeat=15;repeatInterval=6} @self
+  - sound{s=block.amethyst_block.step;v=.9;p=1.6;repeat=15;repeatInterval=6} @self
+  - damage{a=2;repeat=15;repeatInterval=6} @EntitiesInRadius{r=5}
+  - effect:particles{p=end_rod;a=6;hs=3.5;vs=.4;s=.06;y=.4;repeat=15;repeatInterval=6} @self
+  - effect:particles{p=firework;a=4;hs=3.5;vs=.3;s=.08;y=.6;repeat=15;repeatInterval=6} @self
+  - sound{s=block.amethyst_cluster.break;v=.7;p=1.4;repeat=15;repeatInterval=6} @self
+  - delay 89
+  - sound{s=entity.generic.explode;v=.5;p=1.7} @self
+  - sound{s=block.amethyst_block.break;v=1;p=.8} @self
+  - damage{a=8} @EntitiesInRadius{r=5}
+  - effect:particles{p=end_rod;a=25;hs=1.2;vs=1.2;s=.12;y=.6} @self
+  - delay 12
+  - sound{s=block.amethyst_block.chime;v=.8;p=1.2} @self
+  - delay 8
+  - sound{s=block.beacon.deactivate;v=.6;p=1.5} @self
+  - effect:particles{p=end_rod;a=20;hs=4;vs=.2;s=.02;y=.3} @self
